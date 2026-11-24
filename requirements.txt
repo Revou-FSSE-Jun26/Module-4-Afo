@@ -1,0 +1,15 @@
+Flask==3.0.3
+Flask-Cors==6.0.5
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.7
+PyJWT==2.15.1
+marshmallow==3.21.3
+psycopg2-binary==2.9.9
+python-dotenv==1.0.1
+apispec==6.10.1
+apispec-webframeworks==1.2.0
+PyYAML==6.0.3
+
+# Testing
+pytest==8.2.2
+hypothesis==6.108.4

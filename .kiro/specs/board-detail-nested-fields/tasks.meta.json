@@ -1,0 +1,73 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634438397
+      },
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634444076
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634438440
+      }
+    ],
+    "3.1 Add the new fields to `ColumnSummarySchema` and `CardSummarySchema`": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634438474
+      }
+    ],
+    "3.2 Batch-compute the new Card fields in `board_service.get_board`": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634438501
+      }
+    ],
+    "3.3 Update the stale design-doc reference": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634438532
+      }
+    ],
+    "3.4 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634438557
+      }
+    ],
+    "3.5 Verify preservation tests still pass": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634438583
+      }
+    ],
+    "4. Update existing tests that assert/rely on the old minimal shape": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634438609
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634438639
+      }
+    ]
+  }
+}

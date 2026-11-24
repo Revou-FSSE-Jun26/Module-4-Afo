@@ -1,0 +1,1333 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Initialize the Flask application factory, configuration, and extensions": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589253
+      },
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491601099
+      },
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491904223
+      }
+    ],
+    "1.2 Implement the typed exception hierarchy": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589316
+      },
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491601951
+      },
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491904823
+      }
+    ],
+    "1.3 Implement response envelope helpers and the global error handler": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589365
+      },
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491910629
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349561
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492368000
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492844777
+      }
+    ],
+    "1.4 Set up the automated test infrastructure": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589392
+      },
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491911201
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349616
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492368692
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492845515
+      }
+    ],
+    "2.1 Create the `users` table model and migration": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589450
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349641
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492855569
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794493331430
+      }
+    ],
+    "2.2 Create the `boards` table model and migration": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589482
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349665
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794493336141
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794493542590
+      }
+    ],
+    "2.3 Create the `board_memberships` table model and migration": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589508
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349691
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794493548568
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794493967280
+      }
+    ],
+    "2.4 Create the `columns` table model and migration": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589538
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349717
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794493549521
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794493968253
+      }
+    ],
+    "2.5 Create the `labels` table model and migration": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589565
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349751
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794493550257
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794493968740
+      }
+    ],
+    "2.6 Create the `cards` table model and migration": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589591
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349774
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794493974054
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494092653
+      }
+    ],
+    "2.7 Create the `card_labels` junction table model and migration": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589622
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349798
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494097801
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494270322
+      }
+    ],
+    "2.8 Create the `comments` table model and migration": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589649
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349824
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494098661
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494271012
+      }
+    ],
+    "2.9 Create the `attachments` table model and migration": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589674
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349851
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494099271
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494271804
+      }
+    ],
+    "3. Checkpoint - run all migrations against a clean database and confirm every model imports without circular dependencies": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589705
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349879
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494283776
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794536474876
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537296359
+      }
+    ],
+    "4.1 Implement token issuance/validation and the `@token_required` decorator": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589731
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349908
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494284868
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794536476355
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537294252
+      }
+    ],
+    "4.2 Implement the shared `derive_board_id` / `require_role` authorization helper": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589758
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349932
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494285894
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794536477261
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537295263
+      }
+    ],
+    "5. Checkpoint - ensure authentication and authorization tests pass": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589788
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349957
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537326992
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537340589
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538099053
+      }
+    ],
+    "6.1 Implement `RegisterSchema` and `LoginSchema`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589814
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492349982
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327039
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537341685
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538100112
+      }
+    ],
+    "6.2 Implement `auth_service.register_user` and `auth_service.login_user`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589842
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350008
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327067
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538120501
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538696089
+      }
+    ],
+    "6.3 Implement `users` routes and register the blueprint": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589873
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350032
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327098
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538704828
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540024628
+      }
+    ],
+    "7. Checkpoint - ensure `users` blueprint tests pass": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589899
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350056
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327125
+      }
+    ],
+    "8.1 Implement `CreateBoardSchema`, `UpdateBoardSchema`, and board response schemas": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589930
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350082
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327152
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537342783
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538101221
+      }
+    ],
+    "8.2 Implement `board_service`: `create_board`, `list_boards`, `get_board`, `update_board`, `delete_board`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589958
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350104
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327185
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538121596
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538697157
+      }
+    ],
+    "8.3 Implement `boards` routes and register the blueprint": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491589984
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350129
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327224
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538705921
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540025702
+      }
+    ],
+    "9.1 Implement `InviteMemberSchema` and `ChangeRoleSchema`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590013
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350157
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327256
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537343883
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538102330
+      }
+    ],
+    "9.2 Implement `membership_service`: `invite_member`, `list_members`, `change_role`, `remove_member`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590039
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350182
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327284
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538707013
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540026882
+      }
+    ],
+    "9.3 Implement `memberships` routes and register the blueprint": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590066
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350207
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327314
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540034647
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540339238
+      }
+    ],
+    "10. Checkpoint - ensure `boards` and `memberships` blueprint tests pass": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590092
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350250
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327341
+      }
+    ],
+    "11.1 Implement `CreateColumnSchema`, `RenameColumnSchema`, and `ReorderColumnSchema`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590129
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350275
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327368
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537344791
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538103096
+      }
+    ],
+    "11.2 Implement `column_service`: `create_column`, `rename_column`, `delete_column`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590171
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350300
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327398
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538122280
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538698007
+      }
+    ],
+    "11.3 Implement `column_service.reorder_column` with optimistic locking": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590197
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350325
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327425
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794538707759
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540027671
+      }
+    ],
+    "11.4 Implement `columns` routes and register the blueprint": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590224
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350351
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327450
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540035258
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540339944
+      }
+    ],
+    "12. Checkpoint - ensure `columns` blueprint tests pass": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590256
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350374
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327475
+      }
+    ],
+    "13.1 Implement `CreateCardSchema`, `UpdateCardSchema`, and `MoveCardSchema`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590283
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350400
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327505
+      },
+      {
+        "executionId": "fcdd5ead-9ed8-47c4-b23a-a6f1ef23ed6d",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794542137818
+      },
+      {
+        "executionId": "fcdd5ead-9ed8-47c4-b23a-a6f1ef23ed6d",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794543726728
+      }
+    ],
+    "13.2 Implement `card_service.compute_staleness` and the core Card CRUD operations": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590309
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350424
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327532
+      },
+      {
+        "executionId": "fcdd5ead-9ed8-47c4-b23a-a6f1ef23ed6d",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794543732178
+      },
+      {
+        "executionId": "fcdd5ead-9ed8-47c4-b23a-a6f1ef23ed6d",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794544618723
+      }
+    ],
+    "13.3 Implement `card_service.move_card` with optimistic locking": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590339
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350448
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327558
+      },
+      {
+        "executionId": "fcdd5ead-9ed8-47c4-b23a-a6f1ef23ed6d",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794544624198
+      },
+      {
+        "executionId": "fcdd5ead-9ed8-47c4-b23a-a6f1ef23ed6d",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794552446236
+      }
+    ],
+    "13.4 Implement `cards` routes and register the blueprint": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590366
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350473
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327583
+      },
+      {
+        "executionId": "fcdd5ead-9ed8-47c4-b23a-a6f1ef23ed6d",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794552451502
+      },
+      {
+        "executionId": "fcdd5ead-9ed8-47c4-b23a-a6f1ef23ed6d",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794552598987
+      }
+    ],
+    "14. Checkpoint - ensure `columns` and `cards` blueprint tests pass": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590392
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350498
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327614
+      }
+    ],
+    "15.1 Implement `CreateLabelSchema` and `AssignLabelSchema`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590422
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350524
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327641
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553655449
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553780312
+      }
+    ],
+    "15.2 Implement `label_service`: `create_label`, `delete_label`, `assign_label`, `remove_label_assignment`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590448
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350546
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327668
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553787789
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553944825
+      }
+    ],
+    "15.3 Implement `labels` routes and register the blueprint": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590475
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350574
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327697
+      },
+      {
+        "executionId": "1771185e-5af0-4dd4-ae00-53dc4c88495b",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794554060667
+      },
+      {
+        "executionId": "1771185e-5af0-4dd4-ae00-53dc4c88495b",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794554302779
+      }
+    ],
+    "16.1 Implement `AddCommentSchema`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590505
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350596
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327724
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553656258
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553781087
+      }
+    ],
+    "16.2 Implement `comment_service`: `add_comment`, `list_comments`, `delete_comment`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590532
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350619
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327750
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553788890
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553945925
+      }
+    ],
+    "16.3 Implement `comments` routes and register the blueprint": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590564
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350644
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327775
+      },
+      {
+        "executionId": "1771185e-5af0-4dd4-ae00-53dc4c88495b",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794554061754
+      },
+      {
+        "executionId": "1771185e-5af0-4dd4-ae00-53dc4c88495b",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794554303632
+      }
+    ],
+    "17.1 Implement `AddAttachmentSchema`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590589
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350668
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327806
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553657014
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553781798
+      }
+    ],
+    "17.2 Implement `attachment_service`: `add_attachment`, `list_attachments`, `delete_attachment`": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590616
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350693
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327841
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553789698
+      },
+      {
+        "executionId": "06d75f2b-1569-481f-8f77-1c2e561f0df4",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794553946668
+      }
+    ],
+    "17.3 Implement `attachments` routes and register the blueprint": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590647
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350716
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327867
+      },
+      {
+        "executionId": "1771185e-5af0-4dd4-ae00-53dc4c88495b",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794554062328
+      },
+      {
+        "executionId": "1771185e-5af0-4dd4-ae00-53dc4c88495b",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794554304339
+      }
+    ],
+    "18. Checkpoint - ensure `labels`, `comments`, and `attachments` blueprint tests pass": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590673
+      },
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350740
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327897
+      }
+    ],
+    "20. Final checkpoint - ensure the full test suite passes": [
+      {
+        "executionId": "a1ff67aa-ada8-4825-bc65-9c19b384ae0c",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794491590699
+      }
+    ],
+    "20.1 Implement `app/openapi.py` building the APISpec instance": [
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350766
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327922
+      },
+      {
+        "executionId": "23332491-9015-426f-8aad-e721954c0b2f",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794554688906
+      },
+      {
+        "executionId": "23332491-9015-426f-8aad-e721954c0b2f",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794555385849
+      }
+    ],
+    "20.2 Implement `/api/openapi.json` and `/api/docs` routes": [
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350791
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327948
+      },
+      {
+        "executionId": "23332491-9015-426f-8aad-e721954c0b2f",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794555390843
+      },
+      {
+        "executionId": "23332491-9015-426f-8aad-e721954c0b2f",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794555689895
+      }
+    ],
+    "21. Final checkpoint - ensure the full test suite passes": [
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492350816
+      },
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537327975
+      }
+    ],
+    "1. Set up project scaffolding and core infrastructure": [
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794492845554
+      }
+    ],
+    "2. Implement database models and migrations for the core schema": [
+      {
+        "executionId": "166107fc-40dc-441f-8c7d-cbced7cc80b2",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794494271849
+      }
+    ],
+    "4. Implement shared authentication and authorization infrastructure": [
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794537295301
+      }
+    ],
+    "6. Implement the `users` blueprint (Auth_Service)": [
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540024675
+      }
+    ],
+    "8. Implement the `boards` blueprint (Board_Service)": [
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540025733
+      }
+    ],
+    "9. Implement the `memberships` blueprint (Membership_Service)": [
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540339295
+      }
+    ],
+    "11. Implement the `columns` blueprint (Column_Service)": [
+      {
+        "executionId": "36c493e9-fbd2-40d7-b51c-7c7c6849cf1d",
+        "chatSessionId": "sess_042d33a0-1f9b-4fc1-ac4c-28102b28276d",
+        "timestamp": 1794540339977
+      }
+    ],
+    "13. Implement the `cards` blueprint (Card_Service)": [
+      {
+        "executionId": "fcdd5ead-9ed8-47c4-b23a-a6f1ef23ed6d",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794552599053
+      }
+    ],
+    "15. Implement the `labels` blueprint (Label_Service)": [
+      {
+        "executionId": "1771185e-5af0-4dd4-ae00-53dc4c88495b",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794554302830
+      }
+    ],
+    "16. Implement the `comments` blueprint (Comment_Service)": [
+      {
+        "executionId": "1771185e-5af0-4dd4-ae00-53dc4c88495b",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794554303670
+      }
+    ],
+    "17. Implement the `attachments` blueprint (Attachment_Service)": [
+      {
+        "executionId": "1771185e-5af0-4dd4-ae00-53dc4c88495b",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794554304372
+      }
+    ],
+    "20. Implement OpenAPI/Swagger API documentation": [
+      {
+        "executionId": "23332491-9015-426f-8aad-e721954c0b2f",
+        "chatSessionId": "sess_09e151c0-56c4-4f61-b1d8-57c7a6979bd8",
+        "timestamp": 1794555689951
+      }
+    ]
+  }
+}

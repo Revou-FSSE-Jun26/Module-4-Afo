@@ -1,0 +1,144 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Initialize the Next.js project and shared directory structure": [
+      {
+        "executionId": "8670181a-02d2-4a62-8ace-47c52df0c94a",
+        "chatSessionId": "sess_f21fa1aa-653b-4e92-9928-0713a447d3b2",
+        "timestamp": 1794567738210
+      },
+      {
+        "executionId": "04351160-57c2-4355-841f-a7b87799cdd5",
+        "chatSessionId": "sess_f21fa1aa-653b-4e92-9928-0713a447d3b2",
+        "timestamp": 1794625566235
+      }
+    ],
+    "1.2 Define shared TypeScript types": [
+      {
+        "executionId": "d3f71833-9ab8-4b41-a0ca-690123b82e19",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794625682420
+      },
+      {
+        "executionId": "d3f71833-9ab8-4b41-a0ca-690123b82e19",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794625827154
+      }
+    ],
+    "1.3 Implement `utils/apiClient.ts`": [
+      {
+        "executionId": "1547d6e9-bf12-45df-a0d5-95d0755cba87",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794626309870
+      },
+      {
+        "executionId": "1547d6e9-bf12-45df-a0d5-95d0755cba87",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794626594005
+      }
+    ],
+    "1.4 Implement `utils/errorMessages.ts`": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794626629886
+      },
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794626785374
+      }
+    ],
+    "1.5 Implement `utils/permissions.ts`": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794626800042
+      },
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794626869315
+      }
+    ],
+    "1.6 Implement `utils/dateUtils.ts`": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794626892127
+      },
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794626985684
+      }
+    ],
+    "1.7 Implement `AuthContext`/`AuthProvider`": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794627001507
+      },
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794627244597
+      }
+    ],
+    "1.8 Implement `useAuth` and the register/login request functions": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794627265650
+      },
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794633091536
+      }
+    ],
+    "1.10 Implement `ToastContext`/`ToastProvider` and `useToast`": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794633110090
+      },
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794633185074
+      }
+    ],
+    "1.11 Implement `BoardContext`/`BoardProvider` and `useBoard`": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794633386278
+      },
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794633618543
+      }
+    ],
+    "1.12 Implement `useBoardDashboard`": [
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794633632384
+      },
+      {
+        "executionId": "61053e40-0ca2-4018-951f-9d5a0f9a8a71",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794633740174
+      }
+    ],
+    "1.13 Implement `useBoardDnd` mutation methods with Optimistic Updates": [
+      {
+        "executionId": "b8b36e31-c153-4390-b197-49cf8bc66e36",
+        "chatSessionId": "sess_a31d808a-ffa9-44cb-9db2-54a420b13593",
+        "timestamp": 1794634658624
+      }
+    ]
+  }
+}
