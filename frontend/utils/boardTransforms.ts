@@ -165,7 +165,11 @@ export function optimisticallyUpdateCard(
   columns: BoardColumnState[],
   columnId: string,
   cardId: string,
-  patch: Partial<Pick<BoardCardState, "title">> & { description?: string | null; due_date?: string | null }
+  patch: Partial<Pick<BoardCardState, "title">> & {
+    description?: string | null;
+    due_date?: string | null;
+    assignee_id?: string | null;
+  }
 ): BoardColumnState[] {
   return columns.map((column) =>
     column.id !== columnId
@@ -193,7 +197,19 @@ export function optimisticallyDeleteCard(
 /** Extracts the fields a `CardResponseSchema` can confirm onto a `BoardCardState`. */
 function confirmedCardFields(
   confirmed: Card
-): Pick<BoardCardState, "id" | "title" | "position" | "version" | "label_ids" | "is_stale" | "days_in_column" | "comment_count" | "due_date"> {
+): Pick<
+  BoardCardState,
+  | "id"
+  | "title"
+  | "position"
+  | "version"
+  | "label_ids"
+  | "is_stale"
+  | "days_in_column"
+  | "comment_count"
+  | "due_date"
+  | "assignee_id"
+> {
   return {
     id: confirmed.id,
     title: confirmed.title,
@@ -204,6 +220,7 @@ function confirmedCardFields(
     days_in_column: confirmed.days_in_column,
     comment_count: confirmed.comment_count,
     due_date: confirmed.due_date,
+    assignee_id: confirmed.assignee_id,
   };
 }
 

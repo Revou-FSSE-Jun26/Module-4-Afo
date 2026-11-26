@@ -36,6 +36,7 @@ export interface CardSummary {
   label_ids: string[];
   comment_count: number;
   due_date: string | null;
+  assignee_id: string | null;
 }
 
 export interface ColumnSummary {

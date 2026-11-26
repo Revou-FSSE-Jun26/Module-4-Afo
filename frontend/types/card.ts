@@ -24,4 +24,5 @@ export interface Card {
   comment_count: number;
   is_stale: boolean;
   days_in_column: string;
+  assignee_id: string | null;
 }

@@ -64,6 +64,7 @@ export interface UpdateCardPatch {
   title?: string;
   description?: string | null;
   due_date?: string | null;
+  assignee_id?: string | null;
 }
 
 export interface UseBoardDndResult {
@@ -231,6 +232,7 @@ export function useBoardDnd(): UseBoardDndResult {
       days_in_column: "0.00",
       comment_count: 0,
       due_date: dueDate ?? null,
+      assignee_id: null,
     };
 
     setColumns((prev) => optimisticallyCreateCard(prev, columnId, placeholder));
