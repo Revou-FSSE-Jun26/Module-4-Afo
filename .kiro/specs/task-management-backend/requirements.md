@@ -34,6 +34,9 @@ This document defines the requirements for the backend API of a Trello-like task
 - **Notification_Service**: The backend component responsible for generating Notifications from other services' events, and for listing, counting, and marking a User's own Notifications as read.
 - **Search_Service**: The backend component responsible for searching Boards, Columns, Cards, and Comments on behalf of a requesting User, restricted to Boards on which that User holds a BoardMembership, and returning each match together with the identifiers and names/titles of its containing Column, Board, and (for a Comment) Card.
 - **Reminder_Lead_Time**: An optional, User-chosen number of whole days (1-90) before a Card's due date at which the Card_Service should surface a due-date reminder Notification to that Card's Assignee; unset by default, and automatically cleared whenever the Card's due date is cleared or removed.
+- **Analytics_Service**: The backend component responsible for computing and returning a Board's analytics (per-Column Card counts, Cards completed This_Week, and per-Member activity) and for setting or clearing a Board's Done_Column.
+- **Done_Column**: A Column, designated by a User with the `owner` or `member` Role, that represents completed work on its Board; a Board has at most one Done_Column at a time, or none.
+- **This_Week**: The rolling period consisting of the 168 hours (7 x 24 hours) immediately preceding the current time, used uniformly by every "this week" statistic the Analytics_Service returns.
 
 ## Requirements
 
@@ -229,7 +232,7 @@ This document defines the requirements for the backend API of a Trello-like task
 
 #### Acceptance Criteria
 
-1. WHEN a GET request is submitted to `/api/openapi.json`, THE API SHALL return an OpenAPI_Document that conforms to the OpenAPI Specification format, in JSON format, describing every endpoint exposed by the Auth_Service, Board_Service, Membership_Service, Column_Service, Card_Service, Label_Service, Comment_Service, Attachment_Service, Notification_Service, and Search_Service.
+1. WHEN a GET request is submitted to `/api/openapi.json`, THE API SHALL return an OpenAPI_Document that conforms to the OpenAPI Specification format, in JSON format, describing every endpoint exposed by the Auth_Service, Board_Service, Membership_Service, Column_Service, Card_Service, Label_Service, Comment_Service, Attachment_Service, Notification_Service, Search_Service, and Analytics_Service.
 2. WHEN a GET request is submitted to `/api/docs`, THE API SHALL return a Swagger_UI page that renders the OpenAPI_Document.
 3. THE OpenAPI_Document SHALL describe, for each endpoint, the endpoint's path parameters, query parameters, request body schema, response schema, and the full set of HTTP status codes the endpoint may return, including one status code for the endpoint's success outcome and one status code for each error category (validation, authentication-required, forbidden, not-found, conflict) that applies to that endpoint as defined elsewhere in this document.
 4. THE OpenAPI_Document SHALL derive each endpoint's request body schema and response schema from the Marshmallow schema defined for that endpoint, so that the OpenAPI_Document reflects the actual request and response fields accepted and returned by the API.
@@ -310,3 +313,22 @@ This document defines the requirements for the backend API of a Trello-like task
 6. WHEN a User with any Role on a Board requests a Card's details, or that Board's details (Requirement 3.10), THE Card_Service SHALL include that Card's current Reminder_Lead_Time (or null, when unset).
 7. WHILE a Card has an Assignee, a non-null `due_date`, and a non-null Reminder_Lead_Time, and the current date is on or after `due_date` minus Reminder_Lead_Time days and strictly before `due_date`, THE Notification_Service SHALL create, at most once per calendar day for that Card, a due-date-reminder Notification for the Card's Assignee, distinct from the Notification created under Requirement 17.4 for the day the Card is actually due or overdue.
 8. IF a User with the `viewer` Role submits a request to set or clear a Card's Reminder_Lead_Time, THEN THE Card_Service SHALL reject the request with a forbidden error.
+
+### Requirement 20: Board Analytics
+
+**User Story:** As a board owner, I want to see total cards per column, how many cards were completed this week, and each member's recent activity, so that I can gauge my team's progress and workload at a glance.
+
+#### Acceptance Criteria
+
+1. WHEN a User with any Role on a Board requests that Board's analytics, THE Analytics_Service SHALL return, for every Column on the Board, that Column's identifier, name, and total Card count.
+2. WHEN a User with any Role on a Board requests that Board's analytics, THE Analytics_Service SHALL return the count of Cards on the Board whose current Column is the Board's Done_Column and whose Column_Entered_At timestamp falls within This_Week.
+3. IF a Board has no Done_Column, THEN THE Analytics_Service SHALL return a "cards completed this week" count of 0 for that Board rather than an error.
+4. WHEN a User with any Role on a Board requests that Board's analytics, THE Analytics_Service SHALL return, for every User holding a BoardMembership on that Board, that User's identifier and name together with: the count of Cards on that Board that User created during This_Week; the count of Cards on that Board that User most recently updated, including a Column move, during This_Week; and the count of Comments that User authored on that Board during This_Week.
+5. THE Analytics_Service SHALL include every Board member in the member-activity list returned under Criterion 4, including a member whose created/updated/comment counts are all 0, so that the list reflects the Board's full current membership rather than only its active members.
+6. IF a User without a BoardMembership on a Board requests that Board's analytics, THEN THE Analytics_Service SHALL reject the request with a forbidden error.
+7. IF a request references a Board identifier that does not exist, THEN THE Analytics_Service SHALL reject the request with a not-found error.
+8. WHEN a User with the `owner` or `member` Role submits a request designating one of a Board's Columns as that Board's Done_Column, THE Analytics_Service SHALL set the designated Column as the Board's Done_Column and SHALL clear the Done_Column designation from whichever Column on that Board previously held it, so that a Board has at most one Done_Column at a time.
+9. WHEN a User with the `owner` or `member` Role submits a request to clear a Board's Done_Column designation without designating a replacement, THE Analytics_Service SHALL leave the Board with no Done_Column.
+10. IF a User with the `viewer` Role submits a request to set or clear a Board's Done_Column designation, THEN THE Analytics_Service SHALL reject the request with a forbidden error.
+11. IF a request to set a Board's Done_Column designation references a Column identifier that does not belong to the Board specified in the request path, THEN THE Analytics_Service SHALL reject the request with a not-found error.
+12. THE Analytics_Service SHALL compute every value returned by a Board's analytics request synchronously, at the time of the request, by deriving it via SQLAlchemy joins against the Board's existing Columns, Cards, Comments, and BoardMemberships, rather than from a separately maintained or cached aggregate.

@@ -206,3 +206,20 @@
 - Affected design: none (design.md's `boards` blueprint table row already anticipated this in V13).
 - Affected implementation: `app/blueprints/boards/schema.py`, `tests/blueprints/boards/test_routes.py`. Full suite (104 tests) passes.
 - Affected tasks: Task 28 (new, subtask 28.1 complete); Task 29 (new, not started).
+
+## V15 - 2026-11-27
+### Changes
+- Added Requirement 20 (Board Analytics) to requirements.md: any Board member can request per-Column Card counts, a "Cards completed This_Week" count, and a per-member activity breakdown (Cards created, Cards most recently updated/moved, and Comments authored, each during This_Week); an `owner`/`member` User can designate, or clear, a Board's Done_Column, with at most one Done_Column per Board at a time.
+- Added Glossary terms `Analytics_Service`, `Done_Column`, `This_Week` (the last defined as a rolling 168-hour window, not a calendar week, to avoid timezone ambiguity and stay consistent with Requirement 13's own elapsed-hours convention for `Stale`).
+- Updated Requirement 14.1's enumerated OpenAPI service list to include `Analytics_Service`, following the same correction V10 made for `Search_Service`.
+- Added the "`analytics` blueprint — Analytics_Service (Requirement 20)" design.md section: `GET /api/boards/<board_id>/analytics` (`viewer`) plus a board-level `/done-column` singleton resource (`PATCH`/`DELETE`, `member`) for designating/clearing the Done_Column — a dedicated sub-resource rather than a field on the existing Column-rename endpoint, the same reasoning Column reorder (R6.1) already used for its own `/position` sub-resource. Added `columns.is_done_column` (`BOOLEAN NOT NULL DEFAULT false`) to the Data Models section, backed by a `uq_columns_board_id_done_column` partial unique index enforcing the one-Done-Column-per-Board invariant at the database layer. Added Correctness Properties 40 (Done-Column singleton invariant) and 41 (Analytics aggregation accuracy); extended the `NotBoardMemberException`/`InsufficientRoleException`/`BoardNotFoundException`/`ColumnNotFoundException` Error Handling rows with their R20 citations (no new exception types needed); added a "Testing additions for Requirement 20" subsection and corrected the property count (39 to 41). Also added the `search/` blueprint's folder to the Architecture section's blueprint-structure tree and its dependency note — a pre-existing omission from V10/V11, noticed while adding `analytics/` alongside it.
+- This is a requirements.md + design.md round, per explicit user request: tasks.md and all implementation are deliberately not yet touched.
+
+### Reason
+- Per user request, to spec a new `GET /api/boards/<id>/analytics` endpoint (total cards per column, cards completed this week, member activity, computed via SQLAlchemy joins in the service layer), then to carry that into a matching design.md section in a follow-up request. Two open design questions were resolved with the user before drafting the requirement: (1) this app had no "completed" concept on a Card, so a new `Column.is_done_column` flag was chosen over an implicit "last column on the board" rule — `data-model.md` already names `is_done_column` as its own worked example for a BOOLEAN column, so this was anticipated rather than novel; (2) "member activity" was scoped to Cards created/updated and Comments authored, using the same This_Week window as the completed-cards stat, rather than an all-time count or a comments-only count.
+
+### Impact
+- Affected requirements: Requirement 20 (new); Requirement 14.1 text extended to list `Analytics_Service`.
+- Affected design: new "`analytics` blueprint" section under Components and Interfaces; `columns` Data Model table (new column + partial unique index) and its ER diagram entry; Correctness Properties 40-41; Error Handling table (4 rows extended); Testing Strategy (property count, new "Testing additions for Requirement 20" subsection); Architecture's blueprint-structure tree and dependency note (added both `search/` and `analytics/`).
+- Affected implementation: none.
+- Affected tasks: none yet — tasks.md intentionally not updated this round.

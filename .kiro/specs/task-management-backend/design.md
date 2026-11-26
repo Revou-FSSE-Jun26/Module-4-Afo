@@ -68,6 +68,14 @@ app/
       routes.py
       service.py
       schema.py
+    search/          # Requirement 18 (Search_Service)
+      routes.py
+      service.py
+      schema.py
+    analytics/       # Requirement 20 (Analytics_Service)
+      routes.py
+      service.py
+      schema.py
   jobs/
     notification_scan.py  # Requirement 17.4, 17.5 — `flask scan-notifications` CLI command
   models/            # Shared SQLAlchemy models (one module per table)
@@ -77,7 +85,7 @@ app/
   extensions.py      # db, token auth decorator, etc.
 ```
 
-`memberships` depends on `boards` (to look up a Board) and `users` (to look up an invited User by email); `cards` depends on `columns` and `boards`; `labels`, `comments`, and `attachments` depend on `cards`. Per `backend.md`, a lower-level blueprint (e.g. `boards`) never imports from a higher-level one (e.g. `cards`), avoiding circular dependencies.
+`memberships` depends on `boards` (to look up a Board) and `users` (to look up an invited User by email); `cards` depends on `columns` and `boards`; `labels`, `comments`, and `attachments` depend on `cards`. Per `backend.md`, a lower-level blueprint (e.g. `boards`) never imports from a higher-level one (e.g. `cards`), avoiding circular dependencies. `search` and `analytics` sit above every other blueprint and have no descendants of their own: each reads (and, for `analytics`'s Done_Column designation, writes) directly against the shared SQLAlchemy models in `app/models/` rather than importing `columns`'/`cards`'/`comments`' own `service.py` modules, which keeps the same acyclic dependency shape intact.
 
 ### Cross-Origin Resource Sharing (CORS)
 
@@ -337,6 +345,97 @@ class CommentSearchResultSchema(Schema):
 
 **Scaling note.** At this app's expected data volume, a plain `ilike '%...%'` scan is acceptable without a new index; if Board/Card/Comment counts grow large enough to make it slow, the standard fix is a PostgreSQL `pg_trgm` trigram GIN index per searched column (`CREATE INDEX idx_cards_title_trgm ON cards USING gin (title gin_trgm_ops)`) — deliberately not added now, per `core.md`'s "avoid unnecessary dependencies," since it isn't needed at this app's current scale.
 
+### `analytics` blueprint — Analytics_Service (Requirement 20)
+
+| Method | Path | Min. Role | Description |
+|---|---|---|---|
+| GET | `/api/boards/<board_id>/analytics` | viewer | Per-Column Card counts, Cards completed This_Week, and per-Member activity (R20.1-R20.5) |
+| PATCH | `/api/boards/<board_id>/done-column` | member | Designate a Column (body: `column_id`) as the Board's Done_Column, clearing whichever Column previously held it (R20.8) |
+| DELETE | `/api/boards/<board_id>/done-column` | member | Clear the Board's Done_Column designation (R20.9) |
+
+The Done_Column mutation is a board-level singleton resource (`/done-column`, not nested under a specific `/columns/<column_id>`) rather than an extra field on the existing `PATCH /api/boards/<board_id>/columns/<column_id>` rename endpoint, for the same reason Column reorder (R6.1) got its own `/position` sub-resource instead of being folded into rename: "set the Board's one Done_Column" and "clear it" are each a single, self-contained operation, not a partial field patch alongside unrelated fields like `name`.
+
+`analytics_service.set_done_column(board_id, column_id, current_user)` requires `member`, resolves `column_id` against `board_id` first (`ColumnNotFoundException` before authorization, R20.11, consistent with Requirement 12's derive-then-check ordering), then — within one transaction — clears `is_done_column` on every other Column on the Board and sets it on the designated one:
+
+```python
+def set_done_column(board_id, column_id, current_user):
+    require_role(current_user, board_id, "member")
+    column = Column.query.filter_by(id=column_id, board_id=board_id).first()
+    if column is None:
+        raise ColumnNotFoundException()
+    Column.query.filter(Column.board_id == board_id, Column.id != column_id).update(
+        {"is_done_column": False}
+    )
+    column.is_done_column = True
+    db.session.commit()
+    return column
+```
+
+`clear_done_column(board_id, current_user)` requires `member` and sets `is_done_column = False` on whichever Column currently holds it (a no-op, not an error, when no Column currently does — R20.9 describes "leaving the Board with no Done_Column," which is already true in that case).
+
+`analytics_service.get_board_analytics(board_id, current_user)` requires `viewer` (R20.1, R20.6) and computes all three statistics via direct SQLAlchemy aggregate queries against the shared models, with no cached or separately-maintained aggregate table (R20.12):
+
+```python
+def get_board_analytics(board_id, current_user):
+    require_role(current_user, board_id, "viewer")  # raises BoardNotFoundException first if board_id doesn't exist
+    week_start = datetime.now(timezone.utc) - timedelta(hours=168)  # This_Week
+
+    columns = Column.query.filter_by(board_id=board_id).order_by(Column.position).all()
+    card_counts_by_column = dict(
+        db.session.query(Card.column_id, func.count(Card.id))
+        .join(Column, Card.column_id == Column.id)
+        .filter(Column.board_id == board_id)
+        .group_by(Card.column_id).all()
+    )
+    column_breakdown = [
+        {"column_id": c.id, "name": c.name, "card_count": card_counts_by_column.get(c.id, 0)}
+        for c in columns
+    ]
+
+    done_column = Column.query.filter_by(board_id=board_id, is_done_column=True).first()
+    completed_this_week = (
+        Card.query.filter(Card.column_id == done_column.id, Card.column_entered_at >= week_start).count()
+        if done_column is not None else 0  # R20.3: no Done_Column -> 0, not an error
+    )
+
+    members = (
+        db.session.query(User.id, User.name)
+        .join(BoardMembership, BoardMembership.user_id == User.id)
+        .filter(BoardMembership.board_id == board_id).all()
+    )
+    created_by_user = dict(
+        db.session.query(Card.created_by, func.count(Card.id))
+        .join(Column, Card.column_id == Column.id)
+        .filter(Column.board_id == board_id, Card.created_at >= week_start)
+        .group_by(Card.created_by).all()
+    )
+    updated_by_user = dict(
+        db.session.query(Card.updated_by, func.count(Card.id))
+        .join(Column, Card.column_id == Column.id)
+        .filter(Column.board_id == board_id, Card.updated_at >= week_start, Card.updated_by.isnot(None))
+        .group_by(Card.updated_by).all()
+    )
+    comments_by_user = dict(
+        db.session.query(Comment.author_id, func.count(Comment.id))
+        .join(Card, Comment.card_id == Card.id).join(Column, Card.column_id == Column.id)
+        .filter(Column.board_id == board_id, Comment.created_at >= week_start)
+        .group_by(Comment.author_id).all()
+    )
+    member_activity = [
+        {
+            "user_id": m.id,
+            "name": m.name,
+            "cards_created": created_by_user.get(m.id, 0),
+            "cards_updated": updated_by_user.get(m.id, 0),
+            "comments_authored": comments_by_user.get(m.id, 0),
+        }
+        for m in members  # every current member, including all-zero ones (R20.5)
+    ]
+    return BoardAnalytics(columns=column_breakdown, completed_this_week=completed_this_week, member_activity=member_activity)
+```
+
+Each of the four aggregates (`card_counts_by_column`, `created_by_user`, `updated_by_user`, `comments_by_user`) is a single grouped `COUNT` query joined through `columns` to scope it to the requested Board — the same "join to the owning Board, never fetch-then-filter" shape `search_service.search` already uses — rather than N+1 per-Column or per-member queries. "Most recently updated, including a Column move" (R20.4) is satisfied by `updated_at`/`updated_by` as they already stand: every write path that changes a Card (`update_card`, `move_card`) already refreshes both columns, so no new tracking is needed to distinguish a move from any other field edit.
+
 ### API documentation (OpenAPI/Swagger) (Requirement 14)
 
 The OpenAPI_Document is generated from the same Marshmallow schemas already used for request validation and response serialization, rather than hand-written or declared separately, so it cannot drift from the real request/response shapes (R14.4). This is done with **apispec**, using its Flask plugin (`apispec.ext.flask.FlaskPlugin`) and Marshmallow plugin (`apispec.ext.marshmallow.MarshmallowPlugin`).
@@ -402,6 +501,7 @@ erDiagram
         varchar_255 name
         numeric position
         int version
+        boolean is_done_column
         uuid created_by FK
         uuid updated_by FK
         timestamptz created_at
@@ -527,6 +627,7 @@ Constraints/indexes:
 | `name` | `VARCHAR(255)` | `NOT NULL` — 1-255 chars (R5.1, R5.6) |
 | `position` | `NUMERIC` | `NOT NULL CHECK (position >= 0)` — fractional ordering (R6.1) |
 | `version` | `INTEGER` | `NOT NULL DEFAULT 0` — optimistic lock for reorder (R6.3) |
+| `is_done_column` | `BOOLEAN` | `NOT NULL DEFAULT false` — marks the Board's single Done_Column, or none (R20.8, R20.9) |
 | `created_by` | `UUID` | `NOT NULL REFERENCES users(id) ON DELETE RESTRICT` |
 | `updated_by` | `UUID` | `NULL REFERENCES users(id) ON DELETE SET NULL` |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
@@ -535,6 +636,7 @@ Constraints/indexes:
 Constraints/indexes:
 - `ck_columns_position_non_negative CHECK (position >= 0)`
 - `idx_columns_board_id_position (board_id, position)` — "all Columns on this Board, ordered" (R3.3, R5.1)
+- `uq_columns_board_id_done_column UNIQUE (board_id) WHERE (is_done_column)` — a PostgreSQL partial unique index enforcing "a Board has at most one Done_Column at a time" (R20.8) at the database layer, not only in `analytics_service`'s application logic
 
 ### `cards`
 
@@ -913,6 +1015,18 @@ For any sequence of updates applied to a Card (in any order: setting `due_date`,
 
 **Validates: Requirements 19.2, 19.4**
 
+### Property 40: Done-Column singleton invariant
+
+For any Board, at most one of its Columns has `is_done_column = true` at any point in time. For any Board that already has a Done_Column, designating a different Column as the Board's Done_Column results in exactly the newly designated Column holding the flag afterward, with the previously designated Column's flag cleared.
+
+**Validates: Requirements 20.8, 20.9**
+
+### Property 41: Analytics aggregation accuracy
+
+For any Board, the per-Column Card counts returned by its analytics equal that Board's actual Card counts grouped by Column. For any Board and any User holding a BoardMembership on it, the returned per-member activity entry's Cards-created, Cards-updated, and Comments-authored counts each equal that User's actual, directly-counted activity on that Board within This_Week, and every current Board member appears in the list exactly once, including a member whose three counts are all 0.
+
+**Validates: Requirements 20.1, 20.4, 20.5**
+
 ## Error Handling
 
 All services raise typed exceptions from `app/exceptions.py`; a single global Flask error handler maps each to the `{"error": {"code", "message", "fields"?}}` envelope and HTTP status, per `backend.md` Sections 3 and 5. No service ever constructs an HTTP response directly.
@@ -924,16 +1038,16 @@ All services raise typed exceptions from `app/exceptions.py`; a single global Fl
 | `AuthenticationFailedException` | 401 | `AUTHENTICATION_FAILED` | Login with unknown email or wrong password (R2.4) |
 | `IncorrectPasswordException` | 401 | `AUTHENTICATION_FAILED` | Password change's `current_password` doesn't match the authenticated User's stored hash (R15.2) |
 | `AuthenticationRequiredException` | 401 | `AUTHENTICATION_REQUIRED` | Missing/malformed/expired token on a protected route (R2.6) |
-| `NotBoardMemberException` | 403 | `FORBIDDEN` | Requester has no BoardMembership on the derived Board (R3.4, R4.11, R12.4) |
-| `InsufficientRoleException` | 403 | `FORBIDDEN` | Requester's role is below the operation's minimum (R3.6, R4.4, R5.4, R6.4, R7.6, R8.7, R9.8, R10.6, R11.4) |
+| `NotBoardMemberException` | 403 | `FORBIDDEN` | Requester has no BoardMembership on the derived Board (R3.4, R4.11, R12.4, R20.6) |
+| `InsufficientRoleException` | 403 | `FORBIDDEN` | Requester's role is below the operation's minimum (R3.6, R4.4, R5.4, R6.4, R7.6, R8.7, R9.8, R10.6, R11.4, R20.10) |
 | `CommentDeleteForbiddenException` | 403 | `FORBIDDEN` | Requester is neither the Comment's author nor the Board owner (R10.4) |
 | `CommentEditForbiddenException` | 403 | `FORBIDDEN` | Requester did not author the Comment they are trying to edit (R10.9) |
 | `InvalidAssigneeException` | 400 | `INVALID_ASSIGNEE` | Assignment target has no BoardMembership on the Card's Board (R16.4) |
 | `NotificationNotFoundException` | 404 | `NOTIFICATION_NOT_FOUND` | Notification id does not exist, or does not belong to the requesting User (R17.10) |
 | `UserNotFoundException` | 404 | `USER_NOT_FOUND` | Invited email matches no registered User (R4.3) |
-| `BoardNotFoundException` | 404 | `BOARD_NOT_FOUND` | Board id does not exist (R3.8) |
+| `BoardNotFoundException` | 404 | `BOARD_NOT_FOUND` | Board id does not exist (R3.8, R20.7) |
 | `MembershipNotFoundException` | 404 | `MEMBERSHIP_NOT_FOUND` | Target User has no BoardMembership on the Board (R4.7) |
-| `ColumnNotFoundException` | 404 | `COLUMN_NOT_FOUND` | Column id missing or not on the path's Board (R5.5, R7.8, R8.4) |
+| `ColumnNotFoundException` | 404 | `COLUMN_NOT_FOUND` | Column id missing or not on the path's Board (R5.5, R7.8, R8.4, R20.11) |
 | `CardNotFoundException` | 404 | `CARD_NOT_FOUND` | Card id missing or not on the path's Column/Board (R7.7) |
 | `LabelNotFoundException` | 404 | `LABEL_NOT_FOUND` | Label id missing or not on the path's Board (R9.9, R9.11) |
 | `LabelAssignmentNotFoundException` | 404 | `LABEL_ASSIGNMENT_NOT_FOUND` | Removing a non-existent Card-Label association (R9.7) |
@@ -951,7 +1065,7 @@ All exceptions in the 400-409 range are "expected business failures" per `backen
 
 ### Property-based tests
 
-The 39 properties above are each implemented as a single property-based test using **Hypothesis** (Python's property-based testing library, matching the Flask/SQLAlchemy stack). Each test:
+The 41 properties above are each implemented as a single property-based test using **Hypothesis** (Python's property-based testing library, matching the Flask/SQLAlchemy stack). Each test:
 
 - Runs a minimum of 100 generated examples per execution.
 - Is tagged with a comment referencing its design property: `# Feature: task-management-backend, Property N: <property title>`.
@@ -994,3 +1108,9 @@ Requirements 2.2 (fixed 24h token boundary), 2.5 (static route-to-auth wiring), 
 - Unit test: a request that clears `due_date` and omits `reminder_lead_time_days` on a Card that previously had both set results in both fields null afterward (R19.4's "regardless of whether the request itself mentions Reminder_Lead_Time" clause), exercised as a direct example alongside Property 39's generated cases.
 - Integration test: deleting a Card that has an existing `comment_added`/`card_assigned` Notification leaves that Notification's row and `message` intact with `card_id` now `NULL` (R17.11), exercised end-to-end through `DELETE .../cards/<card_id>` followed by `GET /api/notifications`.
 - Integration test: `membership_service.remove_member` on a User who is the Assignee of two Cards on that Board clears both Cards' `assignee_id` within the same transaction as the membership removal (R16.6), including a forced-failure rollback case alongside the existing R6.2/R8.2 atomicity tests.
+
+### Testing additions for Requirement 20
+
+- Properties 40-41 are implemented the same way as Properties 1-39: Hypothesis-driven, against `analytics_service` directly, with Property 41's `card_counts_by_column`/`created_by_user`/`updated_by_user`/`comments_by_user` dicts compared against a Python-side ground-truth count computed from the same generated fixture data, not re-derived via a second SQL query.
+- Unit test: a Board with no Done_Column returns a "completed this week" count of 0 rather than an error (R20.3), exercised as a direct example alongside Property 41's generated cases.
+- Unit test: designating a Column as a Board's Done_Column when a different Column already holds it leaves exactly the newly designated Column flagged afterward (R20.8 boundary case for Property 40).
