@@ -277,6 +277,60 @@ Each task references the `task-management-frontend` `requirements.md` acceptance
     - Resolved 2026-11-24: per user request, paired with `task-management-backend` CHANGELOG V14 (added `due_date` to `CardSummarySchema`, the field `GET /api/boards/<id>` was missing it from). `npx tsc --noEmit` passes clean. Verified end-to-end against the running dev servers: a Card with a `due_date` set in the dev DB did not show it in the Board view until the Flask dev server (no reloader active under this `FLASK_ENV=development` config) was restarted to pick up the backend schema change — confirmed via a direct authenticated `GET /api/boards/<id>` call that the response now includes `"due_date"` before re-checking the UI.
     - Restyled 2026-11-24 (per user request): moved the due-date label from inline in the Staleness-badge/comment-count row to its own line directly below the title, in `text-[10px]` — smaller than that row's `text-xs` — rather than matching it. `npx tsc --noEmit` and `npx eslint .` pass clean.
 
+  - [ ] 2.33 Wire `assignee_id` into `CardSummary` (prerequisite for Board Filtering and for Requirement 20.4's existing `CardItem` rendering)
+    - `types/board.ts`: add `assignee_id: string | null` to `CardSummary` (the `due_date` half of this same prerequisite already landed in Task 2.32)
+    - `hooks/useBoardDnd.ts`: `createCard`'s optimistic placeholder sets `assignee_id: null` (a Card has no Assignee at creation); `updateCard`'s optimistic transform carries a changed `assignee_id` through, same as every other field it already handles
+    - `utils/boardTransforms.ts`: `confirmedCardFields` carries `assignee_id` through on Card create/update confirmation, alongside its existing `due_date`/`label_ids`/`is_stale`/`days_in_column`/`comment_count` fields
+    - _Requirements: 20.4 (prerequisite), 24 (prerequisite)_
+    - _Design: Board Filtering (Requirement 24) → "Prerequisite" note; Card Assignment (Requirement 20)_
+
+  - [ ] 2.34 Implement `useBoardFilters`
+    - `types/filters.ts`: `DueDateFilterOption` (`"overdue" | "due_today" | "due_this_week" | "no_due_date"`), `BoardFilterSelection` (`memberIds`/`dueDateOptions`/`labelIds` as `Set`s, with reserved `memberIds` pseudo-ids `"unassigned"` and `"assigned_to_me"`)
+    - `hooks/useBoardFilters.ts`: holds `selection` state; `toggleMember`/`toggleDueDateOption`/`toggleLabel`/`clearAll` setters; `matchesMember` (treats `"unassigned"` as `card.assignee_id === null` and `"assigned_to_me"` as `card.assignee_id === currentUserId`, every other id matched directly against `card.assignee_id`); `matchesDueDate` (compares `card.due_date` against "today", reusing `dateUtils.ts`'s existing local-timezone "today"); `isCardVisible(card)` combining all three categories with AND-across/OR-within (Requirement 24.5); `activeFilterCount`
+    - _Requirements: 24.2, 24.3, 24.5, 24.8, 24.9_
+    - _Design: Board Filtering (Requirement 24)_
+
+  - [ ]* 2.35 Write property test for Property 9: filter predicate is exactly AND-across-categories, OR-within-category
+    - **Property 9** — for any Board's Cards and any `BoardFilterSelection`, `isCardVisible(card)` returns `true` if and only if, for every one of the three categories that has at least one selected option, `card` matches at least one of that category's selected options, and a category with zero selected options never excludes any Card; `isCardVisible` never reads or depends on anything outside its `card`/`selection`/`currentUserId` arguments
+    - **Validates: Requirements 24.2, 24.3, 24.4, 24.5**
+
+  - [ ] 2.36 Implement `BoardFilterBar` and wire filtering into the Board page
+    - `components/board/BoardFilterBar.tsx`: a popover (same outside-click/Escape-to-close pattern as `CardLabelPicker`/`SearchResultsPanel`) with three checkbox groups — Member (offering "No member", "Assigned to me", then one option per `BoardContext` member), Due Date ("Overdue"/"Due today"/"Due this week"/"No due date"), Label (one option per `BoardContext.labels`, shown with name and colored swatch) — a numeric badge showing `activeFilterCount`, and a "Clear filters" button calling `clearAll()`; renders for every Role (`owner`/`member`/`viewer`) with no `myRole` check, since it shows no mutating control
+    - `hooks/useBoardViewController.ts`: call `useBoardFilters(effectiveColumns, user?.id ?? null)`; for each Column handed to `BoardColumn`, pass `cards={column.cards.filter(isCardVisible)}` and a new `hasHiddenCards={column.cards.length > 0 && filtered.length === 0}` boolean
+    - `components/board-column/BoardColumn.tsx`: render the existing empty-state copy only when `column.cards.length === 0`, and a distinct "No cards match the current filters" message when `hasHiddenCards` is true, both read directly off props
+    - _Requirements: 24.1, 24.4, 24.6, 24.7, 24.10_
+    - _Design: Board Filtering (Requirement 24) → "Where filtering is applied"_
+
+  - [ ]* 2.37 Write component test for Board Filtering role visibility and hidden-Card non-draggability
+    - Assert `BoardFilterBar` renders identically for `owner`/`member`/`viewer` (no control gated by Role); assert a Card excluded by `isCardVisible` is absent from the array `BoardColumn`'s `SortableContext` renders, so it is never wired up as a drag source, while still counting toward `hasHiddenCards`
+    - _Requirements: 24.1, 24.10_
+
+  - [ ] 2.38 Checkpoint - ensure Board Filtering integrates with existing Board state, drag-and-drop, and per-Board reset
+    - Verify `BoardFilterBar`'s selections reset to empty on navigating from one Board to another (24.9, via its natural remount inside `BoardView`); verify "Clear filters" deselects every option across all three categories (24.8); verify a Column with Cards all hidden by the current filters still renders with the distinct "no cards match" message rather than the no-Cards-at-all empty state (24.7); verify a hidden Card cannot be dragged and that Requirement 8/10's reorder/move behavior is otherwise unchanged (24.10); ask the user if questions arise
+    - _Requirements: 24_
+    - _Design: Board Filtering (Requirement 24)_
+
+  - [ ] 2.39 Implement the Due Date Reminder control inside `CardDetailView`'s edit form
+    - `hooks/useCardDetailForm.ts`: add `ReminderOption` (`"none" | "1_day" | "2_days" | "1_week" | "custom"`), `reminderOption`/`customReminderDays`/`reminderError` state, seeded from `card.reminder_lead_time_days` the same way `title`/`description`/`dueDate` already are (`null` → `"none"`, `1`/`2`/`7` → their matching preset, any other integer → `"custom"` + `setCustomReminderDays`); `resolveReminderDays()` returning `null` whenever `dueDate === ""` or `reminderOption === "none"`, the preset's day count for `"1_day"`/`"2_days"`/`"1_week"`, and either the parsed custom value or `NaN` (signalling a validation error) for `"custom"`
+    - `handleSubmit`: validate `resolveReminderDays()` is not `NaN` (set `reminderError`, abort, like the existing `titleError`/`descriptionError` checks) before adding `reminder_lead_time_days: resolveReminderDays()` to the same `onSave`/`useBoardDnd.updateCard` call that already carries `title`/`description`/`due_date` — no second request, reusing that call's existing optimistic-update/revert path
+    - Clearing the Due Date field's change handler also resets `reminderOption` to `"none"` immediately, in the same handler, before submission (Requirement 25.8)
+    - `components/card-detail/CardDetailView.tsx`: render the Reminder `<select>` (None/1 day before/2 days before/1 week before/Custom…), pre-selected per Requirement 25.1, plus the bounded (1-90 whole number) numeric input only when `reminderOption === "custom"` — both `disabled` whenever `dueDate === ""` with an explanatory message (25.2); for the `viewer` Role, render the Card's current Reminder Lead Time as plain read-only text via the same preset-label lookup and never mount the control (25.9)
+    - _Requirements: 25.1, 25.2, 25.3, 25.4, 25.5, 25.6, 25.7, 25.8, 25.9_
+    - _Design: Components and Interfaces → Due Date Reminder (Requirement 25)_
+
+  - [ ]* 2.40 Write property test for Property 10: Reminder Lead Time is never shown or sent without a due date
+    - **Property 10** — for any sequence of edits applied to `useCardDetailForm`'s `dueDate`/`reminderOption`/`customReminderDays` state, in any order, `resolveReminderDays()` returns `null` whenever `dueDate === ""` at that point, and the Reminder control's rendered `disabled` state is `true` under exactly the same condition
+    - **Validates: Requirements 25.2, 25.8**
+
+  - [ ]* 2.41 Write component test for Reminder control Role visibility and validation
+    - For each Role, assert the Reminder `<select>` + custom input render (editable for `owner`/`member`, read-only text with no control for `viewer`, per 25.9); assert an empty/non-numeric/out-of-range Custom input blocks submission and shows the inline message (25.5) without calling `updateCard`; assert a failed update reverts the control to its last confirmed selection and shows a Toast (25.7)
+    - _Requirements: 25.5, 25.7, 25.9_
+
+  - [ ] 2.42 Checkpoint - ensure the Due Date Reminder control integrates with the existing Card edit form and optimistic-update path
+    - Verify the Reminder field rides along in the same `updateCard` request as `title`/`description`/`due_date` rather than a separate call; verify disabling/resetting the control on an empty Due Date (25.2, 25.8) against the running app; verify the backend's cascade-clear rule (`task-management-backend` R19.4) and this control's own reset agree after a real due-date clear; ask the user if questions arise
+    - _Requirements: 25_
+    - _Design: Components and Interfaces → Due Date Reminder (Requirement 25); Correctness Properties → Property 10_
+
 ## Notes
 
 - Tasks marked with `*` are optional (tests) and can be skipped for a faster MVP; core implementation tasks are never marked optional.
@@ -287,6 +341,8 @@ Each task references the `task-management-frontend` `requirements.md` acceptance
 - Task 2.31 supersedes Task 2.10's original board-level Label management half (`LabelPanel`/`useBoardLabels`, now removed); Task 2.10 itself is left checked and in place for history, with a pointer to 2.31.
 - Tasks 2.25-2.30 implement Requirements 22-23 (Board Navigation Sidebar, Global Search), whose requirements.md/design.md were added immediately before this tasks.md update, in the same round rather than a separate design-only round.
 - Task 2.32 implements Requirement 9.8, added to requirements.md in the same round (CHANGELOG V18); it is a small, independent slice of the `due_date`/`assignee_id` "Pending dependency" the Overview has tracked since V17 for Requirement 24 — only the `due_date` half, needed to show it on the Board view now, not the filtering feature itself.
+- Tasks 2.33-2.38 implement Requirement 24 (Board Filtering), whose requirements.md/design.md section predates this tasks.md update (tracked as a "Pending dependency" since V17) but was left without task entries until now. Task 2.33 closes the `assignee_id` half of that pending dependency (the `due_date` half was already closed by Task 2.32); Tasks 1.13/2.6's `createCard`/`updateCard` optimistic paths and `boardTransforms.ts` are extended in place rather than duplicated.
+- Tasks 2.39-2.42 implement Requirement 25 (Due Date Reminder), also left without task entries until now; the Reminder control rides along in `useCardDetailForm`/`CardDetailView` (Task 2.9) and the existing `useBoardDnd.updateCard` request rather than adding a new hook, component, or backend call of its own.
 
 ## Task Dependency Graph
 
@@ -322,7 +378,15 @@ Each task references the `task-management-frontend` `requirements.md` acceptance
     { "id": 26, "tasks": ["2.26", "2.28", "2.29"] },
     { "id": 27, "tasks": ["2.30"] },
     { "id": 28, "tasks": ["2.31"] },
-    { "id": 29, "tasks": ["2.32"] }
+    { "id": 29, "tasks": ["2.32"] },
+    { "id": 30, "tasks": ["2.33"] },
+    { "id": 31, "tasks": ["2.34"] },
+    { "id": 32, "tasks": ["2.35", "2.36"] },
+    { "id": 33, "tasks": ["2.37"] },
+    { "id": 34, "tasks": ["2.38"] },
+    { "id": 35, "tasks": ["2.39"] },
+    { "id": 36, "tasks": ["2.40", "2.41"] },
+    { "id": 37, "tasks": ["2.42"] }
   ]
 }
 ```
