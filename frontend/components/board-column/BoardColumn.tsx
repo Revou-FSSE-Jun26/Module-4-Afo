@@ -23,17 +23,21 @@ import { BaseButton } from "../shared/BaseButton";
 import { BaseInput } from "../shared/BaseInput";
 import { ConfirmDialog } from "../shared/ConfirmDialog";
 import { CardItem } from "../card-item/CardItem";
-import { useBoard, type BoardColumnState } from "../../context/BoardContext";
+import { useBoard, type BoardCardState, type BoardColumnState } from "../../context/BoardContext";
 import { useBoardColumn } from "../../hooks/useBoardColumn";
 import { useBoardDnd } from "../../hooks/useBoardDnd";
 import { canEditContent } from "../../utils/permissions";
 
 export interface BoardColumnProps {
   column: BoardColumnState;
+  /** Filtered Cards to render (Requirement 24.6) — `column.cards` itself stays the full, unfiltered list (used by `useBoardColumn`/`useBoardDnd` for position math). */
+  cards: BoardCardState[];
+  /** `true` when `column` has Cards but every one of them is hidden by the current Active Filters (Requirement 24.7). */
+  hasHiddenCards: boolean;
   onSelectCard: (columnId: string, cardId: string) => void;
 }
 
-export function BoardColumn({ column, onSelectCard }: BoardColumnProps) {
+export function BoardColumn({ column, cards, hasHiddenCards, onSelectCard }: BoardColumnProps) {
   const { myRole } = useBoard();
   const { renameColumn, deleteColumn, createCard } = useBoardDnd();
   const canEdit = canEditContent(myRole);
@@ -129,11 +133,8 @@ export function BoardColumn({ column, onSelectCard }: BoardColumnProps) {
         </div>
 
         <div ref={setDropZoneNodeRef} className="flex min-h-4 flex-col gap-2">
-          <SortableContext
-            items={column.cards.map((card) => card.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {column.cards.map((card) => (
+          <SortableContext items={cards.map((card) => card.id)} strategy={verticalListSortingStrategy}>
+            {cards.map((card) => (
               <CardItem
                 key={card.id}
                 card={card}
@@ -142,6 +143,11 @@ export function BoardColumn({ column, onSelectCard }: BoardColumnProps) {
               />
             ))}
           </SortableContext>
+          {hasHiddenCards && (
+            <p className="px-1 py-2 text-xs text-muted-foreground">
+              No cards match the current filters.
+            </p>
+          )}
         </div>
 
         {canEdit && (

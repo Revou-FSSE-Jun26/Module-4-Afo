@@ -75,6 +75,8 @@ from app.blueprints.memberships.schema import (
     InviteMemberSchema,
     MembershipResponseSchema,
 )
+from app.blueprints.notifications.routes import list_notifications, mark_all_read, mark_read, unread_count
+from app.blueprints.notifications.schema import NotificationResponseSchema
 from app.blueprints.search.routes import search
 from app.blueprints.search.schema import SearchResultSchema
 from app.blueprints.users.routes import login, register
@@ -98,6 +100,7 @@ _SCHEMAS = [
     InviteMemberSchema,
     ChangeRoleSchema,
     MembershipResponseSchema,
+    NotificationResponseSchema,
     CreateColumnSchema,
     RenameColumnSchema,
     ReorderColumnSchema,
@@ -136,6 +139,11 @@ _VIEWS = [
     list_members,
     change_role,
     remove_member,
+    # notifications blueprint (Notification_Service).
+    list_notifications,
+    unread_count,
+    mark_read,
+    mark_all_read,
     # columns blueprint (Column_Service).
     create_column,
     rename_column,

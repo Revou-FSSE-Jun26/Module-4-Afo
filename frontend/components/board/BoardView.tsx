@@ -23,6 +23,7 @@ import { CardDetailView } from "../card-detail/CardDetailView";
 import { BaseButton } from "../shared/BaseButton";
 import { ErrorState } from "../shared/ErrorState";
 import { LoadingState } from "../shared/LoadingState";
+import { BoardFilterBar } from "./BoardFilterBar";
 import { BoardHeader } from "./BoardHeader";
 import { MemberPanel } from "./MemberPanel";
 import { useBoardViewController } from "../../hooks/useBoardViewController";
@@ -63,6 +64,13 @@ function BoardViewContent() {
     error,
     refetchBoard,
     effectiveColumns,
+    renderColumns,
+    filterSelection,
+    toggleFilterMember,
+    toggleFilterDueDateOption,
+    toggleFilterLabel,
+    clearFilters,
+    activeFilterCount,
     sensors,
     activeCard,
     activeColumn,
@@ -85,6 +93,14 @@ function BoardViewContent() {
     <div className="flex flex-1 flex-col">
       <BoardHeader />
       <div className="flex items-center justify-end gap-2 border-b border-border px-4 py-2">
+        <BoardFilterBar
+          selection={filterSelection}
+          onToggleMember={toggleFilterMember}
+          onToggleDueDateOption={toggleFilterDueDateOption}
+          onToggleLabel={toggleFilterLabel}
+          onClear={clearFilters}
+          activeFilterCount={activeFilterCount}
+        />
         <BaseButton variant="secondary" onClick={toggleMemberPanel}>
           {isMemberPanelOpen ? "Hide members" : "Members"}
         </BaseButton>
@@ -108,8 +124,14 @@ function BoardViewContent() {
             items={effectiveColumns.map((column) => column.id)}
             strategy={horizontalListSortingStrategy}
           >
-            {effectiveColumns.map((column) => (
-              <BoardColumn key={column.id} column={column} onSelectCard={selectCard} />
+            {renderColumns.map(({ column, cards, hasHiddenCards }) => (
+              <BoardColumn
+                key={column.id}
+                column={column}
+                cards={cards}
+                hasHiddenCards={hasHiddenCards}
+                onSelectCard={selectCard}
+              />
             ))}
           </SortableContext>
           {canEditContent(myRole) && <AddColumnForm onCreate={createColumn} />}

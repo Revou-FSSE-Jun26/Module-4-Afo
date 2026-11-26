@@ -36,6 +36,7 @@ import { BaseModal } from "../shared/BaseModal";
 import { ConfirmDialog } from "../shared/ConfirmDialog";
 import { ErrorState } from "../shared/ErrorState";
 import { LoadingState } from "../shared/LoadingState";
+import { AssigneePicker } from "./AssigneePicker";
 import { CardAttachmentList } from "./CardAttachmentList";
 import { CardCommentThread } from "./CardCommentThread";
 import { CardLabelPicker } from "./CardLabelPicker";
@@ -149,6 +150,7 @@ export function CardDetailView({ columnId, cardId, onClose }: CardDetailViewProp
                 <p className="whitespace-pre-wrap text-sm text-foreground">{card.description}</p>
               )}
               {card.due_date && <p className="text-sm text-muted-foreground">Due {card.due_date}</p>}
+              <AssigneePicker columnId={columnId} cardId={card.id} canEdit={canEdit} />
               {assignedLabelIds.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {assignedLabelIds.map((labelId) => {

@@ -77,6 +77,16 @@ export interface BoardContextValue {
   labels: Label[];
   /** Raw `labels` state setter; see `setColumns`'s doc comment — same rationale, for `useBoardDnd`'s Label mutations. */
   setLabels: Dispatch<SetStateAction<Label[]>>;
+  /**
+   * The Board's full member list, from the same `GET /api/boards/<id>/members`
+   * request already issued to derive `myRole` — exposed as-is so
+   * `AssigneePicker`/`CardItem`/`BoardFilterBar` (Requirements 20, 24) can
+   * read member names with no additional fetch. Not kept in sync with
+   * `MemberPanel`'s own `useBoardMembers` mutations (invite/role-change/
+   * remove) until the next `refetchBoard()`, the same staleness window
+   * `myRole` itself already has (Requirement 16.2).
+   */
+  members: Membership[];
   myRole: Role | null;
   isLoading: boolean;
   error: ApiError | null;
@@ -98,6 +108,7 @@ export function BoardProvider({
   // See `BoardContextValue.labels`'s doc comment: there is no list
   // endpoint, so this only ever grows from Labels created this session.
   const [labels, setLabels] = useState<Label[]>([]);
+  const [members, setMembers] = useState<Membership[]>([]);
   const [myRole, setMyRole] = useState<Role | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
@@ -117,6 +128,7 @@ export function BoardProvider({
         members.find((m) => m.user_id === user?.id)?.role ?? null
       );
       setLabels(boardLabels);
+      setMembers(members);
     } catch (err) {
       setError(err as ApiError);
     } finally {
@@ -144,6 +156,7 @@ export function BoardProvider({
         setColumns,
         labels,
         setLabels,
+        members,
         myRole,
         isLoading,
         error,

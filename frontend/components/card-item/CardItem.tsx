@@ -11,6 +11,10 @@
  * by `card.label_ids`. `CardDetailView` renders the same set as full
  * name+color chips instead, since it has room to.
  *
+ * Shows the Assignee's initials as a small badge (Requirement 20.4),
+ * resolved from `BoardContext`'s `members` by `card.assignee_id` — no
+ * additional fetch, same pattern as the Label resolution above.
+ *
  * The `transform`/`transition` inline style below is `useSortable`'s own
  * per-frame drag offset — there is no Tailwind class for a value computed
  * fresh every render, so this is the one standard exception to
@@ -27,6 +31,12 @@ import { useCardItem } from "../../hooks/useCardItem";
 import { canEditContent } from "../../utils/permissions";
 import { LABEL_COLOR_CLASSES, type LabelColor } from "../../utils/labelColors";
 
+/** First letter of up to the first two words of `name`, uppercased (e.g. "Ada Lovelace" -> "AL"). */
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return parts.slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "?";
+}
+
 export interface CardItemProps {
   card: BoardCardState;
   columnId: string;
@@ -34,12 +44,15 @@ export interface CardItemProps {
 }
 
 export function CardItem({ card, columnId, onSelect }: CardItemProps) {
-  const { myRole, labels } = useBoard();
+  const { myRole, labels, members } = useBoard();
   const { deleteCard } = useBoardDnd();
   const canEdit = canEditContent(myRole);
   const cardLabels = card.label_ids
     .map((labelId) => labels.find((label) => label.id === labelId))
     .filter((label): label is NonNullable<typeof label> => label != null);
+  const assignee = card.assignee_id
+    ? members.find((member) => member.user_id === card.assignee_id)
+    : undefined;
 
   const {
     setNodeRef,
@@ -94,6 +107,15 @@ export function CardItem({ card, columnId, onSelect }: CardItemProps) {
           <StalenessBadge isStale={card.is_stale} daysInColumn={card.days_in_column} />
           {card.comment_count > 0 && (
             <span className="text-xs text-muted-foreground">{card.comment_count} comments</span>
+          )}
+          {assignee && (
+            <span
+              title={assignee.name}
+              aria-label={`Assigned to ${assignee.name}`}
+              className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground"
+            >
+              {getInitials(assignee.name)}
+            </span>
           )}
         </div>
       </button>

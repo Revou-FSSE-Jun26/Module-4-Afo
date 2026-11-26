@@ -48,11 +48,20 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useBoard, type BoardColumnState } from "../context/BoardContext";
+import { useAuth } from "./useAuth";
+import { useBoard, type BoardCardState, type BoardColumnState } from "../context/BoardContext";
 import { useBoardDnd } from "./useBoardDnd";
+import { useBoardFilters } from "./useBoardFilters";
 import { findCard, findColumn, optimisticallyMoveCard } from "../utils/boardTransforms";
+import type { BoardFilterSelection, DueDateFilterOption } from "../types/filters";
 import type { Role } from "../types/membership";
 import type { ApiError } from "../utils/apiClient";
+
+export interface RenderColumn {
+  column: BoardColumnState;
+  cards: BoardCardState[];
+  hasHiddenCards: boolean;
+}
 
 interface ActiveDrag {
   type: "column" | "card";
@@ -75,6 +84,13 @@ export interface UseBoardViewControllerResult {
   error: ApiError | null;
   refetchBoard: () => void;
   effectiveColumns: BoardColumnState[];
+  renderColumns: RenderColumn[];
+  filterSelection: BoardFilterSelection;
+  toggleFilterMember: (memberId: string) => void;
+  toggleFilterDueDateOption: (option: DueDateFilterOption) => void;
+  toggleFilterLabel: (labelId: string) => void;
+  clearFilters: () => void;
+  activeFilterCount: number;
   sensors: ReturnType<typeof useSensors>;
   activeCard: ReturnType<typeof findCard>;
   activeColumn: ReturnType<typeof findColumn>;
@@ -126,7 +142,17 @@ function resolveCardDropTarget(
 
 export function useBoardViewController(): UseBoardViewControllerResult {
   const { columns, myRole, isLoading, error, refetchBoard } = useBoard();
+  const { user } = useAuth();
   const { createColumn, reorderColumn, moveCard } = useBoardDnd();
+  const {
+    selection: filterSelection,
+    toggleMember: toggleFilterMember,
+    toggleDueDateOption: toggleFilterDueDateOption,
+    toggleLabel: toggleFilterLabel,
+    clearAll: clearFilters,
+    isCardVisible,
+    activeFilterCount,
+  } = useBoardFilters(user?.id ?? null);
   const searchParams = useSearchParams();
 
   const [isMemberPanelOpen, setIsMemberPanelOpen] = useState(false);
@@ -179,6 +205,13 @@ export function useBoardViewController(): UseBoardViewControllerResult {
   }, [activeDrag]);
 
   const effectiveColumns = dragPreviewColumns ?? columns;
+  // Filtered per-Column cards for rendering only (R24.6, 24.7, 24.10) —
+  // `effectiveColumns` itself stays unfiltered since drag computations
+  // (`resolveCardDropTarget`, `activeCard`/`activeColumn`) need every Card.
+  const renderColumns: RenderColumn[] = effectiveColumns.map((column) => {
+    const cards = column.cards.filter(isCardVisible);
+    return { column, cards, hasHiddenCards: column.cards.length > 0 && cards.length === 0 };
+  });
 
   function handleDragStart(event: DragStartEvent) {
     isCancelledRef.current = false;
@@ -259,6 +292,13 @@ export function useBoardViewController(): UseBoardViewControllerResult {
     error,
     refetchBoard,
     effectiveColumns,
+    renderColumns,
+    filterSelection,
+    toggleFilterMember,
+    toggleFilterDueDateOption,
+    toggleFilterLabel,
+    clearFilters,
+    activeFilterCount,
     sensors,
     activeCard,
     activeColumn,

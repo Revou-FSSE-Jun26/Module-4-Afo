@@ -45,3 +45,40 @@ export function formatDaysInColumn(daysInColumn: string | number): string {
   const roundedDays = Math.round(value);
   return roundedDays === 1 ? "1 day" : `${roundedDays} days`;
 }
+
+/**
+ * Formats `date` (local time, defaulting to now) as a `YYYY-MM-DD` string —
+ * the same shape `due_date` is already serialized as — so it can be
+ * compared against a Card's `due_date` with plain string comparison
+ * (Requirement 24.3's Due Date filter categories).
+ */
+export function getLocalDateString(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Formats an ISO timestamp (e.g. a Notification's `created_at`) as a
+ * short relative-time label for display (Requirement 21.4) — distinct
+ * from `formatDaysInColumn` above: there is no backend-computed
+ * equivalent for a Notification's age, so this is the one place the
+ * frontend computes elapsed time itself.
+ */
+export function formatRelativeTime(isoString: string, now: Date = new Date()): string {
+  const then = new Date(isoString).getTime();
+  if (!Number.isFinite(then)) return isoString;
+
+  const diffMinutes = Math.floor((now.getTime() - then) / 60000);
+  if (diffMinutes < 1) return "just now";
+  if (diffMinutes < 60) return `${diffMinutes}m ago`;
+
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return `${diffHours}h ago`;
+
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 30) return `${diffDays}d ago`;
+
+  return new Date(isoString).toLocaleDateString();
+}

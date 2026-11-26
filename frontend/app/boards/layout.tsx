@@ -27,10 +27,12 @@ import { BaseButton } from "../../components/shared/BaseButton";
 import { BaseModal } from "../../components/shared/BaseModal";
 import { BoardSidebar } from "../../components/shared/BoardSidebar";
 import { LoadingState } from "../../components/shared/LoadingState";
+import { NotificationBell } from "../../components/shared/NotificationBell";
 import { SearchBar } from "../../components/shared/SearchBar";
 import { UserMenu, UserMenuItem } from "../../components/shared/UserMenu";
 import { ChangePasswordForm } from "../../components/account/ChangePasswordForm";
 import { BoardSummaryProvider } from "../../context/BoardSummaryContext";
+import { NotificationProvider } from "../../context/NotificationContext";
 import { SearchProvider } from "../../context/SearchContext";
 
 export default function BoardsLayout({ children }: { children: ReactNode }) {
@@ -50,31 +52,34 @@ export default function BoardsLayout({ children }: { children: ReactNode }) {
   return (
     <BoardSummaryProvider>
       <SearchProvider>
-        <div className="flex min-h-screen flex-col">
-          <header className="flex items-center gap-4 border-b border-border px-4 py-3">
-            <Link href="/boards" className="shrink-0 text-lg font-semibold text-foreground">
-              RevoTask
-            </Link>
-            <div className="max-w-md flex-1">
-              <SearchBar />
+        <NotificationProvider>
+          <div className="flex min-h-screen flex-col">
+            <header className="flex items-center gap-4 border-b border-border px-4 py-3">
+              <Link href="/boards" className="shrink-0 text-lg font-semibold text-foreground">
+                RevoTask
+              </Link>
+              <div className="max-w-md flex-1">
+                <SearchBar />
+              </div>
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                <NotificationBell />
+                <UserMenu name={user.name}>
+                  <UserMenuItem onClick={openChangePassword}>Reset Password</UserMenuItem>
+                </UserMenu>
+                <BaseButton variant="secondary" onClick={handleLogout}>
+                  Log out
+                </BaseButton>
+              </div>
+            </header>
+            <div className="flex flex-1">
+              <BoardSidebar />
+              <main className="min-w-0 flex-1">{children}</main>
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-              <UserMenu name={user.name}>
-                <UserMenuItem onClick={openChangePassword}>Reset Password</UserMenuItem>
-              </UserMenu>
-              <BaseButton variant="secondary" onClick={handleLogout}>
-                Log out
-              </BaseButton>
-            </div>
-          </header>
-          <div className="flex flex-1">
-            <BoardSidebar />
-            <main className="min-w-0 flex-1">{children}</main>
+            <BaseModal isOpen={isChangePasswordOpen} onClose={closeChangePassword} title="Reset Password">
+              <ChangePasswordForm onSuccess={closeChangePassword} />
+            </BaseModal>
           </div>
-          <BaseModal isOpen={isChangePasswordOpen} onClose={closeChangePassword} title="Reset Password">
-            <ChangePasswordForm onSuccess={closeChangePassword} />
-          </BaseModal>
-        </div>
+        </NotificationProvider>
       </SearchProvider>
     </BoardSummaryProvider>
   );

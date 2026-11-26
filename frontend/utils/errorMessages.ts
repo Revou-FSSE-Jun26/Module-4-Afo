@@ -40,6 +40,7 @@ const NOT_FOUND_MESSAGES: Record<string, string> = {
   MEMBERSHIP_NOT_FOUND: "Member not found.",
   USER_NOT_FOUND: "User not found.",
   LABEL_ASSIGNMENT_NOT_FOUND: "Label assignment not found.",
+  NOTIFICATION_NOT_FOUND: "Notification not found.",
 };
 
 const GENERIC_MESSAGE = "Something went wrong. Please try again.";
@@ -70,6 +71,8 @@ export function getErrorMessage(err: ApiError): string {
       return "This item was moved by someone else — refreshing.";
     case "CROSS_BOARD_REFERENCE":
       return GENERIC_MESSAGE;
+    case "INVALID_ASSIGNEE":
+      return "That user isn't a member of this board.";
     default:
       return GENERIC_MESSAGE;
   }
