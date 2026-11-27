@@ -53,6 +53,9 @@ around Kiro and the Kiro CLI rather than ad-hoc prompting:
    being accepted; deviations were corrected either by refining the prompt
    or editing the generated code directly, and the spec's `CHANGELOG.md` was
    updated whenever the fix changed a requirement, design decision, or task.
+   A consolidated list of real violations found this way, each with the
+   guideline it broke and the fix applied, is in
+   [VIOLATIONS.md](VIOLATIONS.md).
 5. **Testing and documentation via Kiro CLI.** The Playwright E2E suite has
    its own spec (`.kiro/specs/playwright-test/`) covering 16 user journeys;
    Kiro CLI was used to generate the initial test scaffolding per journey,
@@ -187,7 +190,63 @@ generated report is committed at [`e2e/playwright-report/`](e2e/playwright-repor
 
 ## Screenshots
 
-_Pending._ This section will include a Postman screenshot confirming all
-Blueprints are reachable on the public API URL, a browser screenshot of
-each major page, a drag-and-drop screenshot, a notification bell
-screenshot, and the Playwright HTML report screenshot.
+All captured live against the production URLs above (owner account
+`e2e-test@example.com`), via a one-off Playwright script — not a
+manually-curated demo environment.
+
+**API liveness** (`GET /api/health` on the live Flask API):
+
+![API health check](docs/screenshots/api-health.png)
+
+**Auth** — Register and Login pages:
+
+| Register | Login |
+|---|---|
+| ![Register page](docs/screenshots/register.png) | ![Login page](docs/screenshots/login.png) |
+
+**Dashboard** (`/`) — a User's Boards:
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+**Board Detail** (`/boards/[boardId]`) — columns, cards, labels, due dates, assignees:
+
+![Board detail](docs/screenshots/board-detail.png)
+
+**Drag-and-drop** — a Card mid-drag from "To Do" toward "In Progress":
+
+![Drag and drop](docs/screenshots/drag-and-drop.png)
+
+**Card detail & comments** — opening a Card and its comment thread:
+
+![Card detail with comments](docs/screenshots/card-detail-comments.png)
+
+**Global search** — searching across Boards/Columns/Cards/Comments:
+
+![Search results](docs/screenshots/search-results.png)
+
+**Notifications** — the bell's unread-count badge, and the notification panel after a Board member commented on the owner's Card:
+
+| Bell (unread badge) | Panel |
+|---|---|
+| ![Notification bell](docs/screenshots/notification-bell.png) | ![Notification panel](docs/screenshots/notification-panel.png) |
+
+**My Tasks** (`/my-tasks`) — Cards assigned to the current User, grouped by Board:
+
+![My Tasks](docs/screenshots/my-tasks.png)
+
+**Profile** (`/profile`) — viewing/editing the current User's name and email:
+
+![Profile page](docs/screenshots/profile.png)
+
+**Mobile (390px viewport)** — Dashboard and Board Detail. The header's
+Search Bar now wraps to its own full-width row below `md` instead of
+being squeezed into an unusably narrow box, a mobile-layout bug this
+round of screenshots caught and fixed (see `AppShell.tsx`'s header).
+
+| Mobile dashboard | Mobile board detail |
+|---|---|
+| ![Mobile dashboard](docs/screenshots/mobile-dashboard.png) | ![Mobile board detail](docs/screenshots/mobile-board-detail.png) |
+
+**Playwright report** — all 16 E2E journeys passing against the live production URLs:
+
+![Playwright HTML report](docs/screenshots/playwright-report.png)
