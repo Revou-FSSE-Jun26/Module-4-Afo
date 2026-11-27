@@ -21,6 +21,8 @@ its first import, so `spec` is only actually built once per process.
 
 from flask import Blueprint, jsonify
 
+from app.responses import success_response
+
 docs_bp = Blueprint("docs", __name__)
 
 _SWAGGER_UI_PAGE = """<!DOCTYPE html>
@@ -43,6 +45,12 @@ _SWAGGER_UI_PAGE = """<!DOCTYPE html>
   </body>
 </html>
 """
+
+
+@docs_bp.get("/health")
+def health():
+    """Public liveness check for uptime monitors and deployment verification."""
+    return success_response({"status": "ok"})
 
 
 @docs_bp.get("/openapi.json")

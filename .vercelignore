@@ -1,0 +1,7 @@
+frontend
+e2e
+tests
+migrations
+.kiro
+.claude
+conftest.py

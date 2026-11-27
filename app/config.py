@@ -33,6 +33,10 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
+    # Serverless invocations open fresh connections constantly; pre-ping
+    # avoids handing out one that Supabase's pooler has since recycled,
+    # and a small pool size keeps us well under the pooler's own limit.
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_size": 5, "max_overflow": 0}
 
 
 config_by_name = {

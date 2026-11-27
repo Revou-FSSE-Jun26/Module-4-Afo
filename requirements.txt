@@ -9,6 +9,7 @@ python-dotenv==1.0.1
 apispec==6.10.1
 apispec-webframeworks==1.2.0
 PyYAML==6.0.3
+gunicorn==23.0.0
 
 # Testing
 pytest==8.2.2
