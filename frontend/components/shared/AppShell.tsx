@@ -58,13 +58,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <SearchProvider>
         <NotificationProvider>
           <div className="flex min-h-screen flex-col">
-            <header className="flex items-center gap-4 border-b border-border px-4 py-3">
+            <header className="flex flex-wrap items-center gap-4 border-b border-border px-4 py-3">
               <Link href="/" className="shrink-0 text-lg font-semibold text-foreground">
                 RevoTask
               </Link>
-              <div className="max-w-md flex-1">
-                <SearchBar />
-              </div>
               <div className="ml-auto flex shrink-0 items-center gap-2">
                 <NotificationBell />
                 <UserMenu name={user.name}>
@@ -83,6 +80,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 >
                   Log out
                 </BaseButton>
+              </div>
+              <div className="order-last w-full min-w-0 md:order-none md:w-auto md:max-w-md md:flex-1">
+                <SearchBar />
               </div>
             </header>
             <div className="flex flex-1">
