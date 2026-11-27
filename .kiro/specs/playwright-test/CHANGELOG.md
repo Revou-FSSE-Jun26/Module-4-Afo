@@ -196,3 +196,18 @@
 - Affected requirements: none.
 - Affected design: none (design.md didn't specify the local/CI reporter split this changes).
 - Affected implementation tasks: none (a correction to Task 2.2's existing implementation).
+
+## V15 - 2026-11-27
+### Changes
+- `playwright.config.ts`'s `webServer` is now only started when `E2E_BASE_URL` points at `localhost`/`127.0.0.1` (`IS_LOCAL_TARGET`); against a deployed target (e.g. the Vercel production URL) the suite skips spawning local `flask run`/`npm run dev` processes entirely and talks to the already-running deployment instead. `timeout` is also raised from 45s to 90s per test against a non-local target, since every action is now a real network round trip instead of localhost.
+- Fixed a genuine (if narrow) race in `req12-column-management.spec.ts`: `createColumn` renders an optimistic placeholder Column under a client-generated temp id (itself a real UUID) before the server confirms it under its real id; confirmation swaps the Column's `id`, which — keyed by `column.id` in `BoardView.tsx` — unmounts the placeholder's DOM node rather than updating it in place. The test used to resolve its working `columnId` from whichever matching element appeared first (the placeholder, locally resolved near-instantly to the confirmed id before the test's next action). Against a real deployment the round trip is slow enough that the test could still be holding the placeholder's id when it got unmounted mid-click. The test now reads the confirmed id directly off the `POST .../columns` response instead of the DOM.
+
+### Reason
+- Ran the full suite against the newly deployed production URLs (Vercel + Supabase) per the project's deliverable requirement that the E2E suite pass against the live deployment, not just localhost. First run: 14/16 passed. `req05`/`req06` (notification journeys) failed waiting for the notification panel to populate after the unread-count badge already updated — traced to the Flask API's Vercel Function region (Washington D.C., default) being geographically far from the Supabase database's region (Singapore); moving the Function region to Singapore fixed both. Second run: 15/16 passed; `req12` failed consistently (not just under concurrency, as a prior local flake of the same test had been) on a `locator.click` against an element that existed moments earlier, now detached — traced to the optimistic-placeholder-id race described above, which real network latency reliably exposes but near-zero local latency does not.
+
+### Impact
+- Affected requirements: none (both fixes are test-infrastructure/test-code corrections; no behavior changed in `app/` or `frontend/` outside the test itself).
+- Affected design: none.
+- Affected implementation tasks: none.
+- Result: 16/16 passed against `https://module-4-afo-r191.vercel.app` (frontend) / `https://module-4-afo.vercel.app` (API). Report committed at `e2e/playwright-report/`.
+- Noted for follow-up, not fixed here (out of scope — would require touching `applyConfirmedColumn`/`applyConfirmedCard`/`applyConfirmedLabel` and each component's React `key`, a broader change than this run called for): the same temp-id-then-real-id-swap pattern is used by `createCard` and `createLabel` too, so the same narrow race could in principle affect a real user clicking a just-created Card or Label on a slow connection, not just this test.

@@ -6,6 +6,13 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 const API_PORT = new URL(API_BASE_URL).port;
 const FRONTEND_PORT = new URL(BASE_URL).port;
 
+// A deployed target (Vercel, or anything else not on this machine) is
+// already running — starting `flask run`/`npm run dev` against it would
+// be pointless at best (nothing local to reuse) and broken at worst
+// (`-p ${API_PORT}` is empty for a URL with no explicit port). Only spin
+// up local dev servers when BASE_URL actually points at localhost.
+const IS_LOCAL_TARGET = ["localhost", "127.0.0.1"].includes(new URL(BASE_URL).hostname);
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
@@ -18,7 +25,12 @@ export default defineConfig({
   // which would still fail again on retry; `timeout` gives a bit more
   // headroom before that retry is even needed.
   retries: 1,
-  timeout: 45_000,
+  // Against a deployed target, every action is a real network round trip
+  // (browser -> Vercel function -> Supabase) instead of localhost — a
+  // test chaining several UI-driven API calls (e.g. req12's create ->
+  // rename -> add card -> delete) can approach the local timeout on
+  // cumulative latency alone, with no single step actually hanging.
+  timeout: IS_LOCAL_TARGET ? 45_000 : 90_000,
   // Always write an HTML report (not just on CI) so `npx playwright
   // show-report` works after any local run too; `open: "never"` keeps a
   // passing local run from popping a browser tab unasked.
@@ -36,7 +48,7 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: [
+  webServer: IS_LOCAL_TARGET ? [
     {
       // Dedicated port + database (`revotask_e2e`, never `revotask_dev`):
       // `reuseExistingServer: true` only ever reuses an instance *this
@@ -74,5 +86,5 @@ export default defineConfig({
       // developer's own already-running `next dev` on the normal port.
       env: { NEXT_PUBLIC_API_BASE_URL: API_BASE_URL, E2E_DIST_DIR: "1" },
     },
-  ],
+  ] : undefined,
 });
