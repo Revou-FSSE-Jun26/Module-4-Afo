@@ -70,6 +70,7 @@ export function CardItem({ card, columnId, onSelect }: CardItemProps) {
   return (
     <div
       ref={setNodeRef}
+      data-testid={`card-item-${card.id}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`group flex items-start justify-between gap-2 rounded-md border border-border bg-background p-2 ${
         isDragging ? "opacity-40" : ""
@@ -81,12 +82,18 @@ export function CardItem({ card, columnId, onSelect }: CardItemProps) {
           {...attributes}
           {...listeners}
           aria-label={`Card: ${card.title}, press space to pick up`}
+          data-testid={`card-drag-handle-${card.id}`}
           className="cursor-grab touch-none pt-0.5 text-muted-foreground hover:text-foreground"
         >
           ⠿
         </button>
       )}
-      <button type="button" onClick={onSelect} className="flex-1 text-left text-sm text-foreground">
+      <button
+        type="button"
+        onClick={onSelect}
+        data-testid={`card-open-button-${card.id}`}
+        className="flex-1 text-left text-sm text-foreground"
+      >
         {cardLabels.length > 0 && (
           <div className="mb-1 flex flex-wrap gap-1">
             {cardLabels.map((label) => (
@@ -104,7 +111,11 @@ export function CardItem({ card, columnId, onSelect }: CardItemProps) {
           <p className="mt-0.5 text-[10px] text-muted-foreground">Due {card.due_date}</p>
         )}
         <div className="mt-1 flex items-center gap-2">
-          <StalenessBadge isStale={card.is_stale} daysInColumn={card.days_in_column} />
+          <StalenessBadge
+            isStale={card.is_stale}
+            daysInColumn={card.days_in_column}
+            testId={`card-stale-badge-${card.id}`}
+          />
           {card.comment_count > 0 && (
             <span className="text-xs text-muted-foreground">{card.comment_count} comments</span>
           )}
@@ -112,6 +123,7 @@ export function CardItem({ card, columnId, onSelect }: CardItemProps) {
             <span
               title={assignee.name}
               aria-label={`Assigned to ${assignee.name}`}
+              data-testid={`card-assignee-badge-${card.id}`}
               className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground"
             >
               {getInitials(assignee.name)}
@@ -124,6 +136,7 @@ export function CardItem({ card, columnId, onSelect }: CardItemProps) {
           type="button"
           onClick={requestDelete}
           aria-label={`Delete card: ${card.title}`}
+          data-testid={`card-delete-button-${card.id}`}
           className="text-xs text-destructive opacity-0 hover:underline group-hover:opacity-100"
         >
           Delete

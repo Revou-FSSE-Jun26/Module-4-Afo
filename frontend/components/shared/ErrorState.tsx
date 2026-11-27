@@ -8,14 +8,23 @@ import { BaseButton } from "./BaseButton";
 export interface ErrorStateProps {
   message: string;
   onRetry?: () => void;
+  testId?: string;
 }
 
-export function ErrorState({ message, onRetry }: ErrorStateProps) {
+export function ErrorState({ message, onRetry, testId }: ErrorStateProps) {
   return (
-    <div role="alert" className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+    <div
+      role="alert"
+      data-testid={testId}
+      className="flex flex-col items-center justify-center gap-3 py-12 text-center"
+    >
       <p className="text-sm text-destructive">{message}</p>
       {onRetry && (
-        <BaseButton variant="secondary" onClick={onRetry}>
+        <BaseButton
+          variant="secondary"
+          onClick={onRetry}
+          data-testid={testId ? `${testId}-retry-button` : undefined}
+        >
           Try again
         </BaseButton>
       )}

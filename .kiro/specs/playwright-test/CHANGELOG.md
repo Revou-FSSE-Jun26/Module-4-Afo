@@ -73,6 +73,18 @@
 - Affected implementation tasks: none yet (tasks.md not yet created).
 - A registered `e2e-viewer@example.com` account must still exist in whichever database the suite runs against (same manual/seed-script requirement that already applied to the Owner and Member Test Users).
 
+## V10 - 2026-11-27
+### Changes
+- Removed Requirement 14's former AC5 (sole-remaining-owner role-change/removal conflict Toast); renumbered the former AC6 ("THE Journey SHALL create and operate only on its own Test Board...") to AC5.
+
+### Reason
+- While implementing `req14-board-membership.spec.ts`, found `frontend/components/board/MemberPanel.tsx` renders its role-select/remove controls only when `member.role !== "owner"` — unconditionally, for every owner row, not only when they're the Board's sole owner. There is consequently no button or `<select>` in the DOM that could ever target an owner (sole or otherwise), so this AC described a browser interaction with nothing to click. Per user request, dropped rather than kept as an untestable assertion or faked through a non-UI path.
+
+### Impact
+- Affected requirements: Requirement 14 (AC5 removed, former AC6 renumbered to AC5; no other Requirement renumbered, since this was the last Requirement's own internal acceptance criterion, not a whole Requirement).
+- Affected design: none (design.md's Requirements Traceability table already points `req14-board-membership.spec.ts` at Requirement 6 generally, not at a specific AC number).
+- Affected implementation tasks: tasks.md's Task 3.13 description for `req14-board-membership.spec.ts` no longer includes the sole-owner conflict scenario.
+
 ## V6 - 2026-11-27
 ### Changes
 - Added design.md: standalone Playwright project at repo-root `e2e/` (sibling of `frontend/` and `app/`), one spec file per Journey Requirement (2-18), `webServer`-managed frontend/backend processes, env-var-driven base URLs, an API-setup/UI-verification test data split, the `ownerPage`/`memberPage`/`viewerPage` Journey Fixture implementing Requirement 1, a locator-conventions section grounded in an actual pass over the component markup, and a Requirements Traceability table cross-referencing each Journey to its `task-management-frontend` Requirement.
@@ -125,3 +137,22 @@
 - Affected requirements: none (tasks.md implements, and does not change, Requirements 1-18).
 - Affected design: none (tasks.md follows design.md as written).
 - Affected implementation tasks: tasks.md (new) — all tasks currently unchecked; no code written yet.
+
+## V11 - 2026-11-27
+### Changes
+- Implemented Phases 1-3 (Tasks 1.1-3.17): `data-testid` added across ~25 `frontend/` components, the `e2e/` suite scaffolded, and all 16 Journey spec files written. Full suite passes (16/16).
+- Fixed three real `frontend/` bugs these Journeys surfaced, each confirmed independently (network/DB inspection, reproduced standalone) before being fixed:
+  - `hooks/useBoardSettings.ts`: a rename's displayed name was immediately reverted by a `useEffect` re-seeding from `BoardContext`'s stale `board.name` on every `isEditing` transition; now keyed only on `board`.
+  - `hooks/useNotificationPanel.ts`: the Notification Panel never rendered anything because it typed `GET /api/notifications`'s response as a bare array when the backend actually returns `{items, pagination}`; now reads `.items`.
+  - `hooks/useBoardViewController.ts`: a `?card=` deep link (from Search or My Tasks) silently failed to open the Card Detail View when the user was already on that Card's Board page, because a boolean "ran once" ref blocked every subsequent query-param change on the same (non-remounted) page; now tracks the last-applied card id instead.
+- Added a `cleanupBoard` fixture to `fixtures/auth.ts` (not originally named as its own file in design.md's Architecture tree) so every Board-creating Journey can register its Board for deletion once, instead of repeating a `test.afterEach` in 14 files.
+- Tightened `playwright.config.ts`'s `retries`/`timeout` (`retries: 1` unconditionally, `timeout: 45_000`) after observing one `next dev`-concurrency-induced flake, confirmed not to reproduce when that Journey runs alone.
+
+### Reason
+- Per user request to continue implementation into Phase 3. The three bugs were not anticipated by design.md; they surfaced from actually running the Journeys against the real app rather than from any design review, and the user explicitly asked (via a clarifying question) for all three to be fixed now rather than left failing.
+
+### Impact
+- Affected requirements: none (behavior fixes only; no Requirement 1-18 wording changed).
+- Affected design: design.md's `fixtures/auth.ts` section (documents `cleanupBoard`) and Execution section (documents the `retries`/`timeout` change and why).
+- Affected implementation tasks: tasks.md's Phase 3 checklist (all checked) and Notes (the three bug writeups, the `cleanupBoard` fixture, and the retries/timeout change).
+- `frontend/`: `hooks/useBoardSettings.ts`, `hooks/useNotificationPanel.ts`, `hooks/useBoardViewController.ts` — three small, isolated bug fixes, outside this spec's own files but made in service of it.

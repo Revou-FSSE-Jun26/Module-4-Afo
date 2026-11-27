@@ -21,6 +21,7 @@ export function BaseToast() {
         <div
           key={toast.id}
           role="status"
+          data-testid={`toast-${toast.id}`}
           className={`flex items-start justify-between gap-3 rounded-md px-4 py-3 text-sm shadow-lg ${
             toast.type === "success"
               ? "bg-success text-success-foreground"
@@ -32,6 +33,7 @@ export function BaseToast() {
             type="button"
             onClick={() => dismiss(toast.id)}
             aria-label="Dismiss notification"
+            data-testid={`toast-dismiss-button-${toast.id}`}
             className="shrink-0 text-lg leading-none opacity-80 hover:opacity-100"
           >
             ×

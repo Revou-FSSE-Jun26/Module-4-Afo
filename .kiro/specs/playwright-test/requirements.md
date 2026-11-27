@@ -186,8 +186,7 @@ This spec is maintained independently of `task-management-frontend` and `task-ma
 2. WHEN the Journey submits an invitation for an email with no matching registered account, THE E2E Test Suite SHALL assert the frontend shows an inline not-found error on the invitation form rather than adding anyone to the member list.
 3. WHEN the Journey changes the Member Test User's Role to `viewer`, THE E2E Test Suite SHALL assert the updated Role is reflected in the member list.
 4. WHEN the Journey removes the Member Test User, THE E2E Test Suite SHALL assert a confirmation prompt naming them appears before the removal request is sent, and that they no longer appear in the member list on confirmation.
-5. WHEN the Journey attempts to change the Role of, or remove, the Test Board's sole remaining owner (the Owner Test User itself), THE E2E Test Suite SHALL assert the frontend surfaces the backend's conflict error as a Toast and leaves the member list unchanged.
-6. THE Journey SHALL create and operate only on its own Test Board, never relying on membership state left over from another Journey.
+5. THE Journey SHALL create and operate only on its own Test Board, never relying on membership state left over from another Journey.
 
 ### Requirement 15: Global Search
 

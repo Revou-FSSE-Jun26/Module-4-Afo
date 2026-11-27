@@ -22,6 +22,7 @@ export function SearchBar() {
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Search boards, columns, cards, comments..."
         aria-label="Search"
+        data-testid="search-input"
         className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       />
       <SearchResultsPanel />

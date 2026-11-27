@@ -40,6 +40,7 @@ export function AssigneePicker({ columnId, cardId, canEdit }: AssigneePickerProp
         id="card-assignee"
         value={assigneeId ?? ""}
         onChange={(event) => setAssignee(event.target.value)}
+        data-testid="card-assignee-select"
         className="rounded-md border border-border px-2 py-1 text-sm text-foreground"
       >
         <option value="">Unassigned</option>

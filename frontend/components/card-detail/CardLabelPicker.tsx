@@ -51,7 +51,12 @@ export function CardLabelPicker({ cardId, assignedLabelIds }: CardLabelPickerPro
 
   return (
     <div ref={containerRef} className="relative inline-block">
-      <BaseButton type="button" variant="secondary" onClick={toggle}>
+      <BaseButton
+        type="button"
+        variant="secondary"
+        onClick={toggle}
+        data-testid="label-picker-trigger-button"
+      >
         Labels
       </BaseButton>
 
@@ -75,6 +80,7 @@ export function CardLabelPicker({ cardId, assignedLabelIds }: CardLabelPickerPro
                 placeholder="Search labels..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
+                data-testid="label-picker-search-input"
               />
 
               <ul className="mt-3 flex max-h-64 flex-col gap-2 overflow-y-auto">
@@ -85,6 +91,7 @@ export function CardLabelPicker({ cardId, assignedLabelIds }: CardLabelPickerPro
                       checked={isAssigned(label.id)}
                       onChange={() => toggleAssignment(label.id)}
                       aria-label={`Toggle label: ${label.name}`}
+                      data-testid={`label-toggle-${label.id}`}
                       className="h-4 w-4 shrink-0"
                     />
                     <button
@@ -100,6 +107,7 @@ export function CardLabelPicker({ cardId, assignedLabelIds }: CardLabelPickerPro
                       type="button"
                       onClick={() => openEditorForLabel(label)}
                       aria-label={`Edit label: ${label.name}`}
+                      data-testid={`label-edit-button-${label.id}`}
                       className="shrink-0 px-1 text-muted-foreground hover:text-foreground"
                     >
                       ✎
@@ -116,6 +124,7 @@ export function CardLabelPicker({ cardId, assignedLabelIds }: CardLabelPickerPro
                 variant="secondary"
                 onClick={openEditorForNewLabel}
                 className="mt-3 w-full"
+                data-testid="label-create-button"
               >
                 Create a new label
               </BaseButton>
@@ -155,6 +164,7 @@ export function CardLabelPicker({ cardId, assignedLabelIds }: CardLabelPickerPro
                 value={draftName}
                 onChange={(event) => setDraftName(event.target.value)}
                 error={nameError}
+                data-testid="label-editor-name-input"
               />
 
               <div>
@@ -167,6 +177,7 @@ export function CardLabelPicker({ cardId, assignedLabelIds }: CardLabelPickerPro
                       onClick={() => setDraftColor(color)}
                       aria-label={`Color: ${color}`}
                       aria-pressed={draftColor === color}
+                      data-testid={`label-editor-color-${color}`}
                       className={`h-8 rounded-md ${LABEL_COLOR_CLASSES[color]} ${
                         draftColor === color ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""
                       }`}
@@ -177,13 +188,20 @@ export function CardLabelPicker({ cardId, assignedLabelIds }: CardLabelPickerPro
 
               <div className="flex items-center justify-between">
                 {editingLabelId !== "new" ? (
-                  <BaseButton type="button" variant="destructive" onClick={requestDeleteFromEditor}>
+                  <BaseButton
+                    type="button"
+                    variant="destructive"
+                    onClick={requestDeleteFromEditor}
+                    data-testid="label-editor-delete-button"
+                  >
                     Delete
                   </BaseButton>
                 ) : (
                   <span />
                 )}
-                <BaseButton type="submit">{editingLabelId === "new" ? "Create" : "Save"}</BaseButton>
+                <BaseButton type="submit" data-testid="label-editor-save-button">
+                  {editingLabelId === "new" ? "Create" : "Save"}
+                </BaseButton>
               </div>
             </form>
           )}

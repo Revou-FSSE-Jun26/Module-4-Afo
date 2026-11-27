@@ -161,25 +161,30 @@ export function useBoardViewController(): UseBoardViewControllerResult {
   const [selectedCard, setSelectedCard] = useState<SelectedCard | null>(null);
   const dragStartSnapshotRef = useRef<BoardColumnState[] | null>(null);
   const isCancelledRef = useRef(false);
-  const appliedCardParamRef = useRef(false);
+  const appliedCardIdRef = useRef<string | null>(null);
 
   // Opens the Card Detail View for a `?card=<id>` query param (set by
   // Search Result navigation, Requirement 23.4) once the Board's Columns/
-  // Cards have loaded. `appliedCardParamRef` makes this a read-once-on-
-  // mount effect: it doesn't re-fire on every `columns` update (e.g.
-  // after a drag), and dismissing the Card Detail View doesn't reopen it.
-  // Mirrors the one-time-external-read pattern `AuthContext`'s hydration
-  // effect documents.
+  // Cards have loaded. Tracks the last-*applied* card id (not just
+  // "has this ever run") so it still fires for a *new* `?card=` value
+  // arriving while already mounted on this same Board page — Next.js
+  // App Router doesn't remount this page for a query-only navigation on
+  // the same `[boardId]` segment (e.g. searching for, or opening a My
+  // Tasks entry for, a different Card while already viewing this Board),
+  // so a one-shot "ran once" ref would otherwise never reopen for it.
+  // Dismissing the Card Detail View still doesn't reopen the same id.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (appliedCardParamRef.current || isLoading) return;
-    appliedCardParamRef.current = true;
+    if (isLoading) return;
 
     const cardId = searchParams.get("card");
-    if (!cardId) return;
+    if (!cardId || cardId === appliedCardIdRef.current) return;
 
     const column = columns.find((col) => col.cards.some((card) => card.id === cardId));
-    if (column) setSelectedCard({ columnId: column.id, cardId });
+    if (column) {
+      appliedCardIdRef.current = cardId;
+      setSelectedCard({ columnId: column.id, cardId });
+    }
   }, [isLoading, columns, searchParams]);
   /* eslint-enable react-hooks/set-state-in-effect */
 

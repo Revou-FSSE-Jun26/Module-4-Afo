@@ -23,7 +23,11 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {formError && <p className="text-sm text-destructive">{formError}</p>}
+      {formError && (
+        <p data-testid="login-form-error" className="text-sm text-destructive">
+          {formError}
+        </p>
+      )}
       <BaseInput
         id="email"
         label="Email"
@@ -32,6 +36,7 @@ export function LoginForm() {
         onChange={(event) => setEmail(event.target.value)}
         error={fieldErrors.email}
         autoComplete="email"
+        data-testid="login-email-input"
       />
       <BaseInput
         id="password"
@@ -41,8 +46,14 @@ export function LoginForm() {
         onChange={(event) => setPassword(event.target.value)}
         error={fieldErrors.password}
         autoComplete="current-password"
+        data-testid="login-password-input"
       />
-      <BaseButton type="submit" disabled={isSubmitting} className="mt-2">
+      <BaseButton
+        type="submit"
+        disabled={isSubmitting}
+        className="mt-2"
+        data-testid="login-submit-button"
+      >
         {isSubmitting ? "Logging in..." : "Log in"}
       </BaseButton>
     </form>

@@ -43,12 +43,18 @@ export function BoardHeader() {
               value={name}
               onChange={(event) => setName(event.target.value)}
               error={fieldError}
+              data-testid="board-rename-input"
             />
           </div>
-          <BaseButton type="submit" disabled={isSaving}>
+          <BaseButton type="submit" disabled={isSaving} data-testid="board-rename-save-button">
             {isSaving ? "Saving..." : "Save"}
           </BaseButton>
-          <BaseButton type="button" variant="secondary" onClick={cancelEditing}>
+          <BaseButton
+            type="button"
+            variant="secondary"
+            onClick={cancelEditing}
+            data-testid="board-rename-cancel-button"
+          >
             Cancel
           </BaseButton>
         </form>
@@ -58,10 +64,18 @@ export function BoardHeader() {
 
       {canEdit && !isEditing && (
         <div className="flex gap-2">
-          <BaseButton variant="secondary" onClick={startEditing}>
+          <BaseButton
+            variant="secondary"
+            onClick={startEditing}
+            data-testid="board-rename-button"
+          >
             Rename
           </BaseButton>
-          <BaseButton variant="destructive" onClick={requestDelete}>
+          <BaseButton
+            variant="destructive"
+            onClick={requestDelete}
+            data-testid="board-delete-button"
+          >
             Delete
           </BaseButton>
         </div>

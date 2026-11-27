@@ -13,17 +13,25 @@ import { formatDaysInColumn } from "../../utils/dateUtils";
 export interface StalenessBadgeProps {
   isStale: boolean;
   daysInColumn: string;
+  testId?: string;
 }
 
-export function StalenessBadge({ isStale, daysInColumn }: StalenessBadgeProps) {
+export function StalenessBadge({ isStale, daysInColumn, testId }: StalenessBadgeProps) {
   const label = formatDaysInColumn(daysInColumn);
 
   if (!isStale) {
-    return <span className="text-xs text-muted-foreground">{label}</span>;
+    return (
+      <span data-testid={testId} className="text-xs text-muted-foreground">
+        {label}
+      </span>
+    );
   }
 
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+    <span
+      data-testid={testId}
+      className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive"
+    >
       Stale · {label}
     </span>
   );

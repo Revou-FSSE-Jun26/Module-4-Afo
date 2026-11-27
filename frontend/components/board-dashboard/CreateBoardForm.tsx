@@ -27,9 +27,10 @@ export function CreateBoardForm({ onCreate }: CreateBoardFormProps) {
           value={name}
           onChange={(event) => setName(event.target.value)}
           error={error}
+          data-testid="create-board-name-input"
         />
       </div>
-      <BaseButton type="submit" disabled={isSubmitting}>
+      <BaseButton type="submit" disabled={isSubmitting} data-testid="create-board-submit-button">
         {isSubmitting ? "Creating..." : "Create board"}
       </BaseButton>
     </form>

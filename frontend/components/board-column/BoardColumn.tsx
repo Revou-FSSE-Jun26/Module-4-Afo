@@ -74,6 +74,7 @@ export function BoardColumn({ column, cards, hasHiddenCards, onSelectCard }: Boa
   return (
     <div
       ref={setSortableNodeRef}
+      data-testid={`column-${column.id}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`w-full shrink-0 md:w-72 ${isDragging ? "opacity-40" : ""}`}
     >
@@ -89,6 +90,7 @@ export function BoardColumn({ column, cards, hasHiddenCards, onSelectCard }: Boa
               {...attributes}
               {...listeners}
               aria-label={`Column: ${column.name}, press space to pick up`}
+              data-testid={`column-drag-handle-${column.id}`}
               className="cursor-grab touch-none text-muted-foreground hover:text-foreground"
             >
               ⠿
@@ -102,10 +104,18 @@ export function BoardColumn({ column, cards, hasHiddenCards, onSelectCard }: Boa
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   error={nameError}
+                  data-testid={`column-rename-input-${column.id}`}
                 />
               </div>
-              <BaseButton type="submit">Save</BaseButton>
-              <BaseButton type="button" variant="secondary" onClick={cancelRename}>
+              <BaseButton type="submit" data-testid={`column-rename-save-button-${column.id}`}>
+                Save
+              </BaseButton>
+              <BaseButton
+                type="button"
+                variant="secondary"
+                onClick={cancelRename}
+                data-testid={`column-rename-cancel-button-${column.id}`}
+              >
                 Cancel
               </BaseButton>
             </form>
@@ -117,6 +127,7 @@ export function BoardColumn({ column, cards, hasHiddenCards, onSelectCard }: Boa
               <button
                 type="button"
                 onClick={startRename}
+                data-testid={`column-rename-button-${column.id}`}
                 className="text-xs text-muted-foreground hover:text-foreground"
               >
                 Rename
@@ -124,6 +135,7 @@ export function BoardColumn({ column, cards, hasHiddenCards, onSelectCard }: Boa
               <button
                 type="button"
                 onClick={requestDelete}
+                data-testid={`column-delete-button-${column.id}`}
                 className="text-xs text-destructive hover:underline"
               >
                 Delete
@@ -144,7 +156,10 @@ export function BoardColumn({ column, cards, hasHiddenCards, onSelectCard }: Boa
             ))}
           </SortableContext>
           {hasHiddenCards && (
-            <p className="px-1 py-2 text-xs text-muted-foreground">
+            <p
+              data-testid={`column-filtered-empty-${column.id}`}
+              className="px-1 py-2 text-xs text-muted-foreground"
+            >
               No cards match the current filters.
             </p>
           )}
@@ -157,8 +172,13 @@ export function BoardColumn({ column, cards, hasHiddenCards, onSelectCard }: Boa
               value={cardTitle}
               onChange={(event) => setCardTitle(event.target.value)}
               error={cardTitleError}
+              data-testid={`column-add-card-input-${column.id}`}
             />
-            <BaseButton type="submit" variant="secondary">
+            <BaseButton
+              type="submit"
+              variant="secondary"
+              data-testid={`column-add-card-submit-button-${column.id}`}
+            >
               Add card
             </BaseButton>
           </form>

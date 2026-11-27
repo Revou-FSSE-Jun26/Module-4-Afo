@@ -101,7 +101,11 @@ function BoardViewContent() {
           onClear={clearFilters}
           activeFilterCount={activeFilterCount}
         />
-        <BaseButton variant="secondary" onClick={toggleMemberPanel}>
+        <BaseButton
+          variant="secondary"
+          onClick={toggleMemberPanel}
+          data-testid="board-members-toggle-button"
+        >
           {isMemberPanelOpen ? "Hide members" : "Members"}
         </BaseButton>
       </div>

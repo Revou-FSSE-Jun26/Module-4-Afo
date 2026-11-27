@@ -50,7 +50,10 @@ export function SearchResultsPanel() {
     results.boards.length + results.columns.length + results.cards.length + results.comments.length;
 
   return (
-    <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-96 overflow-y-auto rounded-md border border-border bg-background shadow-lg">
+    <div
+      data-testid="search-results-panel"
+      className="absolute left-0 right-0 top-full z-40 mt-1 max-h-96 overflow-y-auto rounded-md border border-border bg-background shadow-lg"
+    >
       {isLoading && <p className="px-4 py-3 text-sm text-muted-foreground">Searching...</p>}
 
       {error && !isLoading && (
@@ -67,7 +70,9 @@ export function SearchResultsPanel() {
       )}
 
       {!isLoading && !error && totalCount === 0 && (
-        <p className="px-4 py-3 text-sm text-muted-foreground">No results found.</p>
+        <p data-testid="search-no-results" className="px-4 py-3 text-sm text-muted-foreground">
+          No results found.
+        </p>
       )}
 
       {!isLoading && !error && totalCount > 0 && (
@@ -79,6 +84,7 @@ export function SearchResultsPanel() {
                   key={board.id}
                   type="button"
                   onClick={() => goToBoard(board.id)}
+                  data-testid={`search-result-board-${board.id}`}
                   className="block w-full px-4 py-2 text-left hover:bg-muted"
                 >
                   <p className="text-sm font-medium text-foreground">{board.name}</p>
@@ -94,6 +100,7 @@ export function SearchResultsPanel() {
                   key={column.id}
                   type="button"
                   onClick={() => goToBoard(column.board_id)}
+                  data-testid={`search-result-column-${column.id}`}
                   className="block w-full px-4 py-2 text-left hover:bg-muted"
                 >
                   <p className="text-sm font-medium text-foreground">{column.name}</p>
@@ -110,6 +117,7 @@ export function SearchResultsPanel() {
                   key={card.id}
                   type="button"
                   onClick={() => goToCard(card.board_id, card.id)}
+                  data-testid={`search-result-card-${card.id}`}
                   className="block w-full px-4 py-2 text-left hover:bg-muted"
                 >
                   <p className="text-sm font-medium text-foreground">{card.title}</p>
@@ -128,6 +136,7 @@ export function SearchResultsPanel() {
                   key={comment.id}
                   type="button"
                   onClick={() => goToCard(comment.board_id, comment.card_id)}
+                  data-testid={`search-result-comment-${comment.id}`}
                   className="block w-full px-4 py-2 text-left hover:bg-muted"
                 >
                   <p className="text-sm text-foreground">{comment.snippet}</p>

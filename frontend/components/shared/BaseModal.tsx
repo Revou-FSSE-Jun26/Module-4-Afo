@@ -17,9 +17,20 @@ export interface BaseModalProps {
   onClose: () => void;
   title?: string;
   children: ReactNode;
+  testId?: string;
+  closeTestId?: string;
+  titleTestId?: string;
 }
 
-export function BaseModal({ isOpen, onClose, title, children }: BaseModalProps) {
+export function BaseModal({
+  isOpen,
+  onClose,
+  title,
+  children,
+  testId,
+  closeTestId,
+  titleTestId,
+}: BaseModalProps) {
   useEffect(() => {
     if (!isOpen) return;
     function handleKeyDown(event: KeyboardEvent) {
@@ -40,15 +51,21 @@ export function BaseModal({ isOpen, onClose, title, children }: BaseModalProps) 
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        data-testid={testId}
         onClick={(event) => event.stopPropagation()}
         className="h-full w-full overflow-y-auto bg-background p-6 md:h-auto md:max-h-[85vh] md:w-full md:max-w-lg md:rounded-lg md:shadow-lg"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          {title && <h2 className="text-lg font-semibold text-foreground">{title}</h2>}
+          {title && (
+            <h2 data-testid={titleTestId} className="text-lg font-semibold text-foreground">
+              {title}
+            </h2>
+          )}
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
+            data-testid={closeTestId}
             className="ml-auto rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">

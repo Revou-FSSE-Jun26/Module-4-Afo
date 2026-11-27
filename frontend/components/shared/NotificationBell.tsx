@@ -23,11 +23,15 @@ export function NotificationBell() {
         aria-label="Notifications"
         aria-haspopup="true"
         aria-expanded={isOpen}
+        data-testid="notification-bell-button"
         className="relative rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         🔔
         {unreadCount > 0 && (
-          <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
+          <span
+            data-testid="notification-badge-count"
+            className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground"
+          >
             {unreadCount}
           </span>
         )}

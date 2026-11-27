@@ -49,6 +49,7 @@ export function MemberPanel() {
         {members.map((member) => (
           <li
             key={member.user_id}
+            data-testid={`member-item-${member.user_id}`}
             className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
           >
             <div>
@@ -62,6 +63,7 @@ export function MemberPanel() {
                   onChange={(event) =>
                     handleChangeRole(member.user_id, event.target.value as "member" | "viewer")
                   }
+                  data-testid={`member-role-select-${member.user_id}`}
                   className="rounded-md border border-border px-2 py-1 text-sm text-foreground"
                 >
                   {ASSIGNABLE_ROLES.map((role) => (
@@ -70,7 +72,11 @@ export function MemberPanel() {
                     </option>
                   ))}
                 </select>
-                <BaseButton variant="destructive" onClick={() => requestRemoval(member)}>
+                <BaseButton
+                  variant="destructive"
+                  onClick={() => requestRemoval(member)}
+                  data-testid={`member-remove-button-${member.user_id}`}
+                >
                   Remove
                 </BaseButton>
               </div>

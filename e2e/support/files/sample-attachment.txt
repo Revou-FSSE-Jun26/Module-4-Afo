@@ -1,0 +1,2 @@
+Sample attachment fixture file for the Attachment Management Journey (Requirement 16).
+A few bytes, well under the backend's 10 MB limit.

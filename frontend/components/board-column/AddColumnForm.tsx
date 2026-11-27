@@ -27,8 +27,9 @@ export function AddColumnForm({ onCreate }: AddColumnFormProps) {
         value={name}
         onChange={(event) => setName(event.target.value)}
         error={error}
+        data-testid="add-column-input"
       />
-      <BaseButton type="submit" variant="secondary">
+      <BaseButton type="submit" variant="secondary" data-testid="add-column-submit-button">
         Add column
       </BaseButton>
     </form>

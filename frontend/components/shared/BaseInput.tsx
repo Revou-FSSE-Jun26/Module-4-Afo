@@ -3,10 +3,11 @@ import { forwardRef, type InputHTMLAttributes } from "react";
 export interface BaseInputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  errorTestId?: string;
 }
 
 export const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>(function BaseInput(
-  { label, error, id, className = "", ...rest },
+  { label, error, errorTestId, id, className = "", ...rest },
   ref
 ) {
   return (
@@ -25,7 +26,11 @@ export const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>(function B
         } ${className}`}
         {...rest}
       />
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p data-testid={errorTestId} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 });

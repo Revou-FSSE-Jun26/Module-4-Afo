@@ -56,6 +56,7 @@ export function CardAttachmentList({
         {attachments.map((attachment) => (
           <li
             key={attachment.id}
+            data-testid={`attachment-item-${attachment.id}`}
             className="flex items-center justify-between gap-2 rounded-md border border-border p-2"
           >
             <div>
@@ -68,6 +69,7 @@ export function CardAttachmentList({
               <button
                 type="button"
                 onClick={() => requestDelete(attachment)}
+                data-testid={`attachment-delete-button-${attachment.id}`}
                 className="text-xs text-destructive hover:underline"
               >
                 Delete
@@ -81,17 +83,28 @@ export function CardAttachmentList({
       </ul>
       {canEdit && (
         <div className="flex flex-col gap-2">
-          <input ref={fileInputRef} type="file" onChange={handleFileChange} className="hidden" />
+          <input
+            ref={fileInputRef}
+            type="file"
+            onChange={handleFileChange}
+            data-testid="attachment-file-input"
+            className="hidden"
+          />
           <BaseButton
             type="button"
             variant="secondary"
             disabled={isUploading}
             onClick={triggerFileSelect}
             className="self-start"
+            data-testid="attachment-upload-button"
           >
             {isUploading ? "Uploading..." : "Add attachment"}
           </BaseButton>
-          {fileError && <p className="text-sm text-destructive">{fileError}</p>}
+          {fileError && (
+            <p data-testid="attachment-upload-error" className="text-sm text-destructive">
+              {fileError}
+            </p>
+          )}
         </div>
       )}
       <ConfirmDialog

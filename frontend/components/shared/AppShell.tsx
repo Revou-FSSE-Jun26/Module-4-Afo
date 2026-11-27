@@ -68,10 +68,19 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="ml-auto flex shrink-0 items-center gap-2">
                 <NotificationBell />
                 <UserMenu name={user.name}>
-                  <UserMenuItem onClick={() => router.push("/profile")}>Edit Profile</UserMenuItem>
+                  <UserMenuItem
+                    onClick={() => router.push("/profile")}
+                    data-testid="account-menu-profile-item"
+                  >
+                    Edit Profile
+                  </UserMenuItem>
                   <UserMenuItem onClick={openChangePassword}>Reset Password</UserMenuItem>
                 </UserMenu>
-                <BaseButton variant="secondary" onClick={handleLogout}>
+                <BaseButton
+                  variant="secondary"
+                  onClick={handleLogout}
+                  data-testid="account-menu-logout-item"
+                >
                   Log out
                 </BaseButton>
               </div>

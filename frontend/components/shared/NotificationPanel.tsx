@@ -19,12 +19,16 @@ export function NotificationPanel() {
   if (!isOpen) return null;
 
   return (
-    <div className="absolute right-0 top-full z-40 mt-1 max-h-96 w-80 overflow-y-auto rounded-md border border-border bg-background shadow-lg">
+    <div
+      data-testid="notification-panel"
+      className="absolute right-0 top-full z-40 mt-1 max-h-96 w-80 overflow-y-auto rounded-md border border-border bg-background shadow-lg"
+    >
       <div className="flex items-center justify-between border-b border-border px-4 py-2">
         <p className="text-sm font-semibold text-foreground">Notifications</p>
         <button
           type="button"
           onClick={handleMarkAllRead}
+          data-testid="notification-mark-all-read-button"
           className="text-xs font-medium text-primary hover:underline"
         >
           Mark all as read
@@ -44,6 +48,7 @@ export function NotificationPanel() {
               <button
                 type="button"
                 onClick={() => handleSelect(notification)}
+                data-testid={`notification-item-${notification.id}`}
                 className="block w-full px-4 py-2 text-left hover:bg-muted"
               >
                 <p className="flex items-start gap-2 text-sm text-foreground">

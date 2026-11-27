@@ -27,6 +27,7 @@ export function ProfileForm() {
         onChange={(event) => setName(event.target.value)}
         error={fieldErrors.name}
         autoComplete="name"
+        data-testid="profile-name-input"
       />
       <BaseInput
         id="profile_email"
@@ -36,8 +37,14 @@ export function ProfileForm() {
         onChange={(event) => setEmail(event.target.value)}
         error={fieldErrors.email}
         autoComplete="email"
+        data-testid="profile-email-input"
       />
-      <BaseButton type="submit" disabled={isSubmitting} className="mt-2">
+      <BaseButton
+        type="submit"
+        disabled={isSubmitting}
+        className="mt-2"
+        data-testid="profile-submit-button"
+      >
         {isSubmitting ? "Saving..." : "Save changes"}
       </BaseButton>
     </form>

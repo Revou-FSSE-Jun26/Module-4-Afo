@@ -103,7 +103,14 @@ export function CardDetailView({ columnId, cardId, onClose }: CardDetailViewProp
   );
 
   return (
-    <BaseModal isOpen onClose={onClose} title={!isEditing ? card?.title : undefined}>
+    <BaseModal
+      isOpen
+      onClose={onClose}
+      title={!isEditing ? card?.title : undefined}
+      testId="card-detail-dialog"
+      closeTestId="card-detail-close-button"
+      titleTestId="card-detail-title"
+    >
       {isLoading && <LoadingState message="Loading card..." />}
       {error && <ErrorState message={getErrorMessage(error)} />}
       {card && !isLoading && !error && (
@@ -115,6 +122,7 @@ export function CardDetailView({ columnId, cardId, onClose }: CardDetailViewProp
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 error={titleError}
+                data-testid="card-detail-title-input"
               />
               <div className="flex flex-col gap-1">
                 <label htmlFor="card-description" className="text-sm font-medium text-foreground">
@@ -125,6 +133,7 @@ export function CardDetailView({ columnId, cardId, onClose }: CardDetailViewProp
                   rows={4}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
+                  data-testid="card-detail-description-input"
                   className={`rounded-md border px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     descriptionError ? "border-destructive" : "border-border"
                   }`}
@@ -136,19 +145,32 @@ export function CardDetailView({ columnId, cardId, onClose }: CardDetailViewProp
                 type="date"
                 value={dueDate}
                 onChange={(event) => setDueDate(event.target.value)}
+                data-testid="card-detail-due-date-input"
               />
               <div className="flex justify-end gap-2">
-                <BaseButton type="button" variant="secondary" onClick={cancelEditing}>
+                <BaseButton
+                  type="button"
+                  variant="secondary"
+                  onClick={cancelEditing}
+                  data-testid="card-detail-cancel-button"
+                >
                   Cancel
                 </BaseButton>
-                <BaseButton type="submit">Save</BaseButton>
+                <BaseButton type="submit" data-testid="card-detail-save-button">
+                  Save
+                </BaseButton>
               </div>
             </form>
           ) : (
             <>
               <StalenessBadge isStale={card.is_stale} daysInColumn={card.days_in_column} />
               {card.description && (
-                <p className="whitespace-pre-wrap text-sm text-foreground">{card.description}</p>
+                <p
+                  data-testid="card-detail-description"
+                  className="whitespace-pre-wrap text-sm text-foreground"
+                >
+                  {card.description}
+                </p>
               )}
               {card.due_date && <p className="text-sm text-muted-foreground">Due {card.due_date}</p>}
               <AssigneePicker columnId={columnId} cardId={card.id} canEdit={canEdit} />
@@ -178,10 +200,18 @@ export function CardDetailView({ columnId, cardId, onClose }: CardDetailViewProp
               />
               {canEdit && (
                 <div className="flex justify-end gap-2">
-                  <BaseButton variant="secondary" onClick={startEditing}>
+                  <BaseButton
+                    variant="secondary"
+                    onClick={startEditing}
+                    data-testid="card-detail-edit-button"
+                  >
                     Edit
                   </BaseButton>
-                  <BaseButton variant="destructive" onClick={requestDelete}>
+                  <BaseButton
+                    variant="destructive"
+                    onClick={requestDelete}
+                    data-testid="card-detail-delete-button"
+                  >
                     Delete
                   </BaseButton>
                 </div>

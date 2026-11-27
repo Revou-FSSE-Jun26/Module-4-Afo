@@ -48,9 +48,9 @@ export function useNotificationPanel(): UseNotificationPanelResult {
     if (!isOpen) return;
     let cancelled = false;
     setIsLoading(true);
-    apiRequest<Notification[]>("/api/notifications", { token })
-      .then((list) => {
-        if (!cancelled) setNotifications(list);
+    apiRequest<{ items: Notification[] }>("/api/notifications", { token })
+      .then((response) => {
+        if (!cancelled) setNotifications(response.items);
       })
       .catch((err: ApiError) => {
         if (!cancelled) showErrorToast(show, err); // R21.9: Toast, leave last confirmed list as-is.

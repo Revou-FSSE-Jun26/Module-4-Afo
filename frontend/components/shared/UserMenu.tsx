@@ -48,6 +48,7 @@ export function UserMenu({ name, children }: UserMenuProps) {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={isOpen}
+        data-testid="account-menu-button"
         className="rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {name}

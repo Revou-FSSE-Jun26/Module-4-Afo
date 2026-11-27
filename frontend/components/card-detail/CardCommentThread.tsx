@@ -47,7 +47,11 @@ export function CardCommentThread({
         {comments.map((comment) => {
           const canDelete = comment.author_id === user?.id || myRole === "owner";
           return (
-            <li key={comment.id} className="rounded-md border border-border p-2">
+            <li
+              key={comment.id}
+              data-testid={`comment-item-${comment.id}`}
+              className="rounded-md border border-border p-2"
+            >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-foreground">
                   {authorName(comment.author_id)}
@@ -61,6 +65,7 @@ export function CardCommentThread({
                 <button
                   type="button"
                   onClick={() => requestDelete(comment)}
+                  data-testid={`comment-delete-button-${comment.id}`}
                   className="mt-1 text-xs text-destructive hover:underline"
                 >
                   Delete
@@ -80,9 +85,15 @@ export function CardCommentThread({
             onChange={(event) => setBody(event.target.value)}
             rows={2}
             placeholder="Add a comment"
+            data-testid="comment-input"
             className="rounded-md border border-border px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
-          <BaseButton type="submit" disabled={!canSubmit} className="self-end">
+          <BaseButton
+            type="submit"
+            disabled={!canSubmit}
+            className="self-end"
+            data-testid="comment-submit-button"
+          >
             Comment
           </BaseButton>
         </form>

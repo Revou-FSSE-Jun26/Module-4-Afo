@@ -39,7 +39,11 @@ export function MyTasksList({ groups, isLoading, error, onRetry }: MyTasksListPr
   return (
     <div className="flex flex-col gap-6">
       {groups.map((group) => (
-        <section key={group.boardId} className="flex flex-col gap-2">
+        <section
+          key={group.boardId}
+          data-testid={`my-tasks-group-${group.boardId}`}
+          className="flex flex-col gap-2"
+        >
           <h2 className="text-sm font-semibold uppercase text-muted-foreground">
             {group.boardName}
           </h2>
@@ -48,6 +52,7 @@ export function MyTasksList({ groups, isLoading, error, onRetry }: MyTasksListPr
               <li key={card.id}>
                 <Link
                   href={`/boards/${group.boardId}?card=${card.id}`}
+                  data-testid={`my-tasks-card-${card.id}`}
                   className="flex flex-col gap-1 rounded-md border border-border px-4 py-3 text-sm hover:border-primary hover:bg-muted"
                 >
                   <span className="font-medium text-foreground">{card.title}</span>

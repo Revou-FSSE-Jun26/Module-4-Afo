@@ -17,8 +17,8 @@ e2e/
   package.json
   tsconfig.json
   playwright.config.ts
-  global-setup.ts
   fixtures/
+    env.ts               # loads .env.test, assertEnv(), BASE_URL/API_BASE_URL, the three Test Users' credentials
     auth.ts            # Requirement 1 — the Journey Fixture
     testData.ts         # unique-name/email generators
     apiSetup.ts          # direct-API precondition helpers (Board/Column/Card/Label/Membership)
@@ -52,12 +52,12 @@ Three processes must be up for any test to run: the backend (Flask, `:5050`) and
 
 ```ts
 webServer: [
-  { command: "flask run -p 5050", cwd: "..", url: "http://localhost:5050/api/health", reuseExistingServer: true },
+  { command: ".venv/bin/flask run -p 5050", cwd: "..", url: "http://localhost:5050/api/openapi.json", reuseExistingServer: true },
   { command: "npm run dev", cwd: "../frontend", url: "http://localhost:3000", reuseExistingServer: true },
 ],
 ```
 
-(`/api/health` is assumed to exist per every other spec's convention of a liveness route; if it doesn't, substitute any cheap unauthenticated `GET` — see "Open Questions" below.)
+There is no dedicated `/api/health` route; `GET /api/openapi.json` (`app/blueprints/docs/routes.py`) is used instead — it's public (no token required, per that blueprint's own doc comment) and cheap, so it doubles as a liveness check without needing a new backend route.
 
 ### Configuration and environment variables
 
@@ -65,9 +65,9 @@ webServer: [
 |---|---|---|---|
 | `E2E_BASE_URL` | env | `http://localhost:3000` | `playwright.config.ts`'s `use.baseURL` |
 | `E2E_API_BASE_URL` | env | `http://localhost:5050` | `fixtures/apiSetup.ts`'s `APIRequestContext` |
-| `TEST_USER_EMAIL` / `TEST_USER_PASSWORD` | `.env.test` | — | `fixtures/auth.ts` (Owner Test User) |
-| `TEST_MEMBER_EMAIL` / `TEST_MEMBER_PASSWORD` | `.env.test` | — | `fixtures/auth.ts` (Member Test User) |
-| `TEST_VIEWER_EMAIL` / `TEST_VIEWER_PASSWORD` | `.env.test` | — | `fixtures/auth.ts` (Viewer Test User) |
+| `TEST_USER_EMAIL` / `TEST_USER_PASSWORD` | `.env.test` | — | `fixtures/env.ts` (Owner Test User) |
+| `TEST_MEMBER_EMAIL` / `TEST_MEMBER_PASSWORD` | `.env.test` | — | `fixtures/env.ts` (Member Test User) |
+| `TEST_VIEWER_EMAIL` / `TEST_VIEWER_PASSWORD` | `.env.test` | — | `fixtures/env.ts` (Viewer Test User) |
 
 `playwright.config.ts` loads `.env.test` from the repo root (`dotenv.config({ path: "../.env.test" })`) before anything else runs, and a small `assertEnv()` helper (Requirement 1.5) throws a named-variable error for any of the six missing before `webServer` even starts.
 
@@ -85,6 +85,10 @@ Journeys are not required to delete what they create (Requirement 18.2 only requ
 
 ## Components and Interfaces
 
+### `fixtures/env.ts` — environment loading and validation
+
+Loads `.env.test` from the repo root (via `dotenv`) and calls `assertEnv()` at module load time, so the very first `import` of this module — `playwright.config.ts`'s own, since it needs `BASE_URL`/`API_BASE_URL` — fails fast before `webServer` starts (Requirement 1.5, Correctness Property 5). Exports `BASE_URL`, `API_BASE_URL`, and the three Test Users' `TestUserCredentials` (`OWNER_CREDENTIALS`/`MEMBER_CREDENTIALS`/`VIEWER_CREDENTIALS`), so every other file that needs an env-derived value imports it from here rather than reading `process.env` itself. Not called out as its own file in this spec's Architecture overview originally; added during implementation as the natural home for logic the Overview already attributed to "`playwright.config.ts`" and "`fixtures/auth.ts`" without naming which file actually owns it.
+
 ### `fixtures/auth.ts` — the AUTH Precondition (Requirement 1)
 
 Extends Playwright's `test` with three fixtures — `ownerPage`, `memberPage`, `viewerPage` — each backed by its own `browser.newContext()` + `page`, so authenticated sessions never share storage:
@@ -100,6 +104,18 @@ export const test = base.extend<{ ownerPage: Page; memberPage: Page; viewerPage:
 `loginAs(browser, credentials): Promise<Page>` is the literal AUTH Precondition: new context → `page.goto("/login")` → fill email/password → submit → `expect(page).toHaveURL("/")` (the Board Dashboard, per the `/boards` → `/` redirect already shipped). It always drives the real login form (never a `storageState`/localStorage shortcut), per Requirement 1.1's literal wording — every Journey therefore also incidentally re-verifies login on every run.
 
 A single-actor Journey (Requirements 2, 3, 4, 7, 9-17) declares only `ownerPage` and never pays for a second context; a multi-actor Journey (Requirements 5, 6, 8) declares two and gets two independent, already-authenticated `page`s with no manual context juggling in the test body itself.
+
+This file also exposes a fourth fixture, `cleanupBoard: (board: TestBoard, token: string) => void` (added during Phase 3 implementation; the "Cleanup" section above only described the behavior, not which file owns it). A Journey calls it once, right after creating its own Test Board via `apiSetup.ts`; the fixture collects every call in a registry and, in its own teardown (which Playwright always runs, pass or fail), calls `deleteBoard` for each one via the `request` fixture, swallowing any error. Centralizing it here — rather than a `test.afterEach` repeated in all fourteen Journeys that create a Board via the API — means a Journey's only obligation is the one-line `cleanupBoard(board, token)` call.
+
+```ts
+cleanupBoard: async ({ request }, use) => {
+  const registry: Array<{ board: TestBoard; token: string }> = [];
+  await use((board, token) => registry.push({ board, token }));
+  for (const { board, token } of registry) {
+    await deleteBoard(request, token, board).catch(() => {});
+  }
+},
+```
 
 ### `fixtures/testData.ts` — unique fixture data
 
@@ -135,7 +151,7 @@ Every interactive element a Requirement 2-17 Acceptance Criterion touches gets o
 | | delete trigger button | `board-delete-button` |
 | | rename input | `board-rename-input` |
 | | rename save/cancel | `board-rename-save-button`, `board-rename-cancel-button` |
-| | members-panel toggle | `board-members-toggle-button` |
+| `components/board/BoardView.tsx` | members-panel toggle | `board-members-toggle-button` |
 | `components/shared/ConfirmDialog.tsx` (via `BaseModal`) | dialog wrapper | `confirm-dialog` |
 | | confirm button | `confirm-dialog-confirm-button` |
 | | cancel button | `confirm-dialog-cancel-button` |
@@ -200,8 +216,8 @@ Every interactive element a Requirement 2-17 Acceptance Criterion touches gets o
 | `components/shared/BaseToast.tsx` | toast container | `toast-{toastId}` |
 | | dismiss button | `toast-dismiss-button-{toastId}` |
 | `components/shared/UserMenu.tsx` | menu trigger | `account-menu-button` |
-| | logout item | `account-menu-logout-item` |
-| | profile-link item | `account-menu-profile-item` |
+| `components/shared/AppShell.tsx` | logout button (sits beside the menu, not inside it) | `account-menu-logout-item` |
+| | "Edit Profile" menu item | `account-menu-profile-item` |
 | `components/account/ProfileForm.tsx` | name input | `profile-name-input` |
 | | email input | `profile-email-input` |
 | | submit button | `profile-submit-button` |
@@ -239,6 +255,7 @@ interface TestColumn {
 
 interface TestCard {
   id: string;
+  boardId: string;
   columnId: string;
   title: string;
 }
@@ -251,7 +268,9 @@ interface TestLabel {
 }
 ```
 
-`OWNER_CREDENTIALS`, `MEMBER_CREDENTIALS`, and `VIEWER_CREDENTIALS` (all `TestUserCredentials`) are built once, in `fixtures/auth.ts`, from the six `.env.test` variables in the Configuration table above, and imported by any file that needs to log in as a given Test User outside the `ownerPage`/`memberPage`/`viewerPage` fixtures (e.g. `apiSetup.ts`'s `apiLogin`, which needs the same credentials to obtain a token for API-driven setup).
+`TestColumn`/`TestCard`/`TestLabel` all carry their parent `boardId` (and `TestCard` its `columnId`) because the backend's own routes are nested the same way — e.g. a Card lives at `/api/boards/<board_id>/columns/<column_id>/cards/<card_id>`, never a flat `/api/cards/<card_id>` — so `apiSetup.ts`'s helpers take the parent object (`createCard(request, token, column, title)`) and derive every path segment from it, rather than making each call site thread three separate ids through by hand.
+
+`OWNER_CREDENTIALS`, `MEMBER_CREDENTIALS`, and `VIEWER_CREDENTIALS` (all `TestUserCredentials`) are built once, in `fixtures/env.ts`, from the six `.env.test` variables in the Configuration table above, and imported by any file that needs to log in as a given Test User outside the `ownerPage`/`memberPage`/`viewerPage` fixtures (e.g. `apiSetup.ts`'s `apiLogin`, which needs the same credentials to obtain a token for API-driven setup).
 
 ## Correctness Properties
 
@@ -337,8 +356,12 @@ This section covers how the suite itself (not the application under test) is kep
 
 `playwright.config.ts`: `testDir: "./tests"`, single `chromium` project for V1 (`task-management-frontend` Requirement 17's responsive-layout/cross-device concerns are a different Requirement 17, in that other spec, and are out of this spec's scope regardless — kept to one viewport/engine so CI stays fast; more projects can be added later without changing any spec file), `trace: "retain-on-failure"`, `screenshot: "only-on-failure"` (Requirement 18.3), `fullyParallel: true` since every Journey is self-isolated (Requirement 18.2, Correctness Property 1) and nothing shares mutable state across test files. `npx playwright test` runs headless by default; `npx playwright test --headed` / `--debug` cover Requirement 18.4's local-debugging support with no extra scripting needed, since both are built into the Playwright CLI.
 
+`retries: 1` (unconditional, not only on CI) and `timeout: 45_000` (up from Playwright's 30s default): observed during Phase 3 implementation that `next dev` (Turbopack) under `fullyParallel`'s concurrent load is noticeably slower than a production build, occasionally pushing a single action past the default timeout for reasons unrelated to any real regression (confirmed by re-running the same Journey alone, which always passed). A retry absorbs exactly this class of dev-server-specific slowness without masking a genuine failure, which fails again on retry too.
+
 ## Open Questions for Implementation
 
-1. Confirm `CardAttachmentList.tsx`'s per-Attachment delete control gets its `data-testid` added consistently with the comment list's, before writing `req16-attachment-management.spec.ts`.
-2. Confirm a liveness endpoint exists for the `webServer` health checks (assumed `/api/health`); substitute any cheap unauthenticated `GET` if not.
-3. Confirm the exact set of `filter-member-{optionKey}`/`filter-duedate-{optionKey}` key values once `BoardFilterBar.tsx` is touched to add them (e.g. `no-member`, `assigned-to-me`, `{userId}` for Member; `overdue`, `today`, `this-week`, `none` for Due Date), so `req04-board-filtering.spec.ts` and the component change land with matching literals.
+All three resolved during Phase 1/2 implementation (`tasks.md`'s Notes section has the detail):
+
+1. ~~Confirm `CardAttachmentList.tsx`'s per-Attachment delete control gets its `data-testid` added consistently with the comment list's~~ — resolved in Task 1.4: `attachment-delete-button-{attachmentId}`.
+2. ~~Confirm a liveness endpoint exists for the `webServer` health checks~~ — resolved in Task 2.2: `GET /api/openapi.json` is used (see "Running processes" above), not a `/api/health` route, which doesn't exist.
+3. ~~Confirm the exact set of `filter-member-{optionKey}`/`filter-duedate-{optionKey}` key values~~ — resolved in Task 1.2: `no-member`/`assigned-to-me`/`{userId}` for Member; the `DueDateFilterOption` value itself (`overdue`/`due_today`/`due_this_week`/`no_due_date`) for Due Date.

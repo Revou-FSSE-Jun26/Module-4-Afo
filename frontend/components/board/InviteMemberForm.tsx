@@ -28,17 +28,20 @@ export function InviteMemberForm({ onInvite }: InviteMemberFormProps) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           error={error}
+          data-testid="invite-email-input"
+          errorTestId="invite-form-error"
         />
       </div>
       <select
         value={role}
         onChange={(event) => setRole(event.target.value as "member" | "viewer")}
+        data-testid="invite-role-select"
         className="rounded-md border border-border px-2 py-2 text-sm text-foreground"
       >
         <option value="member">Member</option>
         <option value="viewer">Viewer</option>
       </select>
-      <BaseButton type="submit" disabled={isSubmitting}>
+      <BaseButton type="submit" disabled={isSubmitting} data-testid="invite-submit-button">
         {isSubmitting ? "Inviting..." : "Invite"}
       </BaseButton>
     </form>

@@ -30,13 +30,21 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   return (
-    <BaseModal isOpen={isOpen} onClose={onCancel} title={title}>
+    <BaseModal isOpen={isOpen} onClose={onCancel} title={title} testId="confirm-dialog">
       <p className="text-sm text-foreground">{message}</p>
       <div className="mt-6 flex justify-end gap-3">
-        <BaseButton variant="secondary" onClick={onCancel}>
+        <BaseButton
+          variant="secondary"
+          onClick={onCancel}
+          data-testid="confirm-dialog-cancel-button"
+        >
           Cancel
         </BaseButton>
-        <BaseButton variant={isDestructive ? "destructive" : "primary"} onClick={onConfirm}>
+        <BaseButton
+          variant={isDestructive ? "destructive" : "primary"}
+          onClick={onConfirm}
+          data-testid="confirm-dialog-confirm-button"
+        >
           {confirmLabel}
         </BaseButton>
       </div>

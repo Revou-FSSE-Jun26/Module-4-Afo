@@ -56,10 +56,17 @@ export function useBoardSettings(): UseBoardSettingsResult {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Seeds `confirmedName` from `BoardContext`'s `board` only when `board`
+  // itself changes (initial load, navigating to a different Board) — not
+  // on every `isEditing` transition. `BoardContext` exposes no setter, so
+  // it's never updated by this hook's own rename PATCH; re-running this
+  // on `isEditing` flipping false (right after a successful rename sets
+  // `confirmedName` to the new name directly, below) would immediately
+  // overwrite it back to the stale pre-rename `board.name`.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (board && !isEditing) setConfirmedName(board.name);
-  }, [board, isEditing]);
+    if (board) setConfirmedName(board.name);
+  }, [board]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   function startEditing() {

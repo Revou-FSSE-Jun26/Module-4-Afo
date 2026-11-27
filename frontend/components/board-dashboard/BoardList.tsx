@@ -23,11 +23,19 @@ export interface BoardListProps {
 
 export function BoardList({ boards, isLoading, error, onRetry }: BoardListProps) {
   if (isLoading) return <LoadingState message="Loading your boards..." />;
-  if (error) return <ErrorState message={getErrorMessage(error)} onRetry={onRetry} />;
+  if (error) {
+    return (
+      <ErrorState
+        message={getErrorMessage(error)}
+        onRetry={onRetry}
+        testId="board-list-error"
+      />
+    );
+  }
 
   if (boards.length === 0) {
     return (
-      <p className="py-8 text-center text-sm text-muted-foreground">
+      <p data-testid="board-list-empty" className="py-8 text-center text-sm text-muted-foreground">
         You don&apos;t belong to any boards yet. Create one to get started.
       </p>
     );
@@ -39,6 +47,7 @@ export function BoardList({ boards, isLoading, error, onRetry }: BoardListProps)
         <li key={board.id}>
           <Link
             href={`/boards/${board.id}`}
+            data-testid={`board-list-item-${board.id}`}
             className="block rounded-md border border-border px-4 py-3 text-sm font-medium text-foreground hover:border-primary hover:bg-muted"
           >
             {board.name}

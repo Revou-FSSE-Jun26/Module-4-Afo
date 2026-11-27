@@ -34,6 +34,7 @@ export function RegisterForm() {
         onChange={(event) => setName(event.target.value)}
         error={fieldErrors.name}
         autoComplete="name"
+        data-testid="register-name-input"
       />
       <BaseInput
         id="email"
@@ -43,6 +44,7 @@ export function RegisterForm() {
         onChange={(event) => setEmail(event.target.value)}
         error={fieldErrors.email}
         autoComplete="email"
+        data-testid="register-email-input"
       />
       <div className="flex flex-col gap-1">
         <BaseInput
@@ -53,6 +55,7 @@ export function RegisterForm() {
           onChange={(event) => setPassword(event.target.value)}
           error={fieldErrors.password}
           autoComplete="new-password"
+          data-testid="register-password-input"
         />
         <button
           type="button"
@@ -62,7 +65,12 @@ export function RegisterForm() {
           {isPasswordVisible ? "Hide password" : "Show password"}
         </button>
       </div>
-      <BaseButton type="submit" disabled={isSubmitting} className="mt-2">
+      <BaseButton
+        type="submit"
+        disabled={isSubmitting}
+        className="mt-2"
+        data-testid="register-submit-button"
+      >
         {isSubmitting ? "Creating account..." : "Create account"}
       </BaseButton>
     </form>
