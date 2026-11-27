@@ -80,7 +80,7 @@ export function useRegisterForm(): UseRegisterFormResult {
     setIsSubmitting(true);
     try {
       await register({ name, email, password });
-      router.push("/boards");
+      router.push("/");
     } catch (err) {
       const apiError = err as ApiError;
       if (apiError.code === "CONFLICT") {

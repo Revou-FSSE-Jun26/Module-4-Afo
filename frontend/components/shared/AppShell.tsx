@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <NotificationProvider>
           <div className="flex min-h-screen flex-col">
             <header className="flex items-center gap-4 border-b border-border px-4 py-3">
-              <Link href="/boards" className="shrink-0 text-lg font-semibold text-foreground">
+              <Link href="/" className="shrink-0 text-lg font-semibold text-foreground">
                 RevoTask
               </Link>
               <div className="max-w-md flex-1">

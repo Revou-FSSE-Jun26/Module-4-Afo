@@ -4,9 +4,9 @@
  * `useGuestRedirect` — Requirement 3.3.
  *
  * Once hydration resolves, a User with an active Session is redirected to
- * `/boards` instead of seeing the login/register form. Mirrors
- * `useAuthGuard`'s hydration-wait pattern for the opposite case. Holds
- * `GuestGuard`'s redirect effect, per `frontend.md` Component
+ * `/` (the Board Dashboard) instead of seeing the login/register form.
+ * Mirrors `useAuthGuard`'s hydration-wait pattern for the opposite case.
+ * Holds `GuestGuard`'s redirect effect, per `frontend.md` Component
  * Structure #6.
  */
 
@@ -24,7 +24,7 @@ export function useGuestRedirect(): UseGuestRedirectResult {
 
   useEffect(() => {
     if (!isHydrating && user) {
-      router.push("/boards");
+      router.push("/");
     }
   }, [isHydrating, user, router]);
 

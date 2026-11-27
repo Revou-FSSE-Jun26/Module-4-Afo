@@ -68,7 +68,7 @@ export function useLoginForm(): UseLoginFormResult {
     setIsSubmitting(true);
     try {
       await login({ email, password });
-      router.push("/boards");
+      router.push("/");
     } catch (err) {
       const apiError = err as ApiError;
       if (apiError.code === "AUTHENTICATION_FAILED") {

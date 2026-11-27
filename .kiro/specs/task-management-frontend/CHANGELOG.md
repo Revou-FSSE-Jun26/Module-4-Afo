@@ -351,3 +351,20 @@
 - Affected design: "User Profile Page"/"My Tasks Page" sections (prose corrected); "Board Navigation Sidebar" section (component table, two prose paragraphs); Project structure tree.
 - Affected implementation: `components/shared/AppShell.tsx` (new), `app/boards/layout.tsx`, `app/profile/page.tsx`, `app/my-tasks/page.tsx`, `hooks/useMyTasks.ts`. `npx tsc --noEmit`, `npx eslint .`, and `npx next build` all pass clean; `/boards`, `/boards/[boardId]`, `/profile`, `/my-tasks` all confirmed in the build's route list. **Not verified by driving an actual browser** — the user's own screenshot was the only browser-rendered evidence available this round; no browser-automation tool was available in this session to confirm the fix visually.
 - Affected tasks: dated follow-up notes added to Tasks 2.25, 2.43, 2.46.
+
+## V24 - 2026-11-27
+### Changes
+- Moved the Board Dashboard from `app/boards/page.tsx` to `app/page.tsx`, so `/` renders it directly instead of the original `create-next-app` boilerplate; `app/boards/page.tsx` is now a Server Component calling `redirect("/")` for legacy/bookmarked links (`/boards/[boardId]` is unaffected — individual Board pages still live there).
+- Updated every hardcoded post-auth navigation target from `/boards` to `/`: `useLoginForm`, `useRegisterForm`, `useGuestRedirect` (already-authenticated User visiting `/login`/`/register`), `useBoardSettings` (post-delete navigation), and `AppShell`'s logo link.
+- Fixed a bug caught by `npx next build` (not `tsc`/`eslint`, since it's a runtime tree-shape issue, not a type error): `useBoardDashboard` reads `BoardSummaryContext`, which `AppShell` only provides to its own `children`; calling it directly in the page component — an ancestor of `AppShell` in the render tree, not a descendant of its internal `BoardSummaryProvider` — threw `"useBoardSummary must be used within a BoardSummaryProvider"` during static generation. Fixed by splitting the hook call into a small `DashboardContent` child component rendered as `AppShell`'s `children`, the same rule any future page needing `BoardSummaryContext`/`SearchContext`/`NotificationContext` must follow.
+- Updated design.md: Routing map (new `/` row for the Dashboard, `/boards` row now describes the redirect); the "Rendering model" section's file list; the "Board Dashboard" section (new paragraph describing the move and the Context-scoping bug/fix); the Board Navigation Sidebar section's `useParams` paragraph (added `/` to the list of routes with no `boardId`); the "My Tasks Page" section's cross-reference; Project structure tree.
+- Added a dated follow-up note to Task 2.4 in tasks.md covering the whole change.
+
+### Reason
+- Per direct user request, after a discussion of three options for the "`/` still shows Next.js boilerplate instead of a Dashboard" gap (audited in an earlier round): (1) redirect `/` to `/boards`, (2) move the Dashboard's content to render at `/` directly and redirect `/boards` back to it, or (3) a true Server Component Dashboard at `/`, which the discussion established would require rearchitecting authentication from `localStorage` to an `httpOnly` cookie (a much larger, separate change). The user chose option (2).
+
+### Impact
+- Affected requirements: none (Requirement 4 describes the Board Dashboard's behavior, not its URL; no path is named in its Acceptance Criteria).
+- Affected design: Routing map; "Rendering model" section; "Board Dashboard" section (new paragraph); Board Navigation Sidebar section (one paragraph); My Tasks Page section (one cross-reference); Project structure tree.
+- Affected implementation: `app/page.tsx` (now the Dashboard), `app/boards/page.tsx` (now a redirect), `hooks/useLoginForm.ts`, `hooks/useRegisterForm.ts`, `hooks/useGuestRedirect.ts`, `hooks/useBoardSettings.ts`, `components/shared/AppShell.tsx`. `npx tsc --noEmit`, `npx eslint .`, and `npx next build` all pass clean; the build's route list confirms `/` renders the Dashboard and `/boards` redirects. **Not verified by driving an actual browser** — no browser-automation tool was available in this session.
+- Affected tasks: dated follow-up note added to Task 2.4.

@@ -100,7 +100,7 @@ export function useBoardSettings(): UseBoardSettingsResult {
     try {
       await apiRequest<void>(`/api/boards/${boardId}`, { method: "DELETE", token });
       removeBoard(boardId); // Requirement 22.7: keep the Sidebar's list in sync
-      router.push("/boards");
+      router.push("/");
     } catch (err) {
       showErrorToast(show, err as ApiError);
       setIsDeleting(false);
