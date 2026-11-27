@@ -97,13 +97,21 @@ def notify_board_invite(board, invited_user, actor):
     )
 
 
-def list_notifications(user):
-    """Return `user`'s own Notifications, newest first (R17.7)."""
-    return (
-        Notification.query.filter_by(user_id=user.id)
-        .order_by(Notification.created_at.desc())
-        .all()
+def list_notifications(user, page, per_page):
+    """Return a page of `user`'s own Notifications, newest first,
+    together with the total count across every page (R17.7, R17.12).
+
+    One `COUNT` query plus one `OFFSET`/`LIMIT` query, both scoped to
+    `user.id` and ordered newest-first; the route computes `total_pages`
+    from `total`/`per_page` rather than this function, since that's
+    presentation, not data access.
+    """
+    query = Notification.query.filter_by(user_id=user.id).order_by(
+        Notification.created_at.desc()
     )
+    total = query.count()
+    items = query.offset((page - 1) * per_page).limit(per_page).all()
+    return items, total
 
 
 def unread_count(user):

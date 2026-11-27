@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * `AuthContext`/`AuthProvider` — Requirements 2, 3.
+ * `AuthContext`/`AuthProvider` — Requirements 2, 3, 26.
  *
  * Holds the current Session (`user`/`token`) in memory, persists it to
  * `localStorage["revotask_session"]` on `login()`, and restores it on
@@ -38,6 +38,13 @@ export interface AuthContextValue {
   token: string | null;
   isHydrating: boolean;
   login: (user: User, token: string) => void;
+  /**
+   * Updates the Session's `user` only, leaving `token` (and its expiry)
+   * untouched — unlike `login`, which always sets both together. Used by
+   * `useAuth.updateProfile` (Requirement 26), since a profile update
+   * returns an updated User but no new token.
+   */
+  updateUser: (user: User) => void;
   logout: () => void;
 }
 
@@ -71,6 +78,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(nextUser);
     setToken(nextToken);
   }, []);
+
+  const updateUser = useCallback(
+    (nextUser: User) => {
+      if (token) {
+        const session: StoredSession = { token, user: nextUser };
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+      }
+      setUser(nextUser);
+    },
+    [token]
+  );
 
   const logout = useCallback(() => {
     localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -119,7 +137,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [logout, router]);
 
   return (
-    <AuthContext.Provider value={{ user, token, isHydrating, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isHydrating, login, updateUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

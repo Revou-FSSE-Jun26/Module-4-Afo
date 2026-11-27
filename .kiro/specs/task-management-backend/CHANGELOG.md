@@ -302,3 +302,21 @@
 - Affected design: new "My Tasks Listing (Requirement 22)" section under Components and Interfaces; Architecture blueprint-structure tree (`cards/` comment updated); Testing Strategy (new "Testing additions for Requirement 22" subsection).
 - Affected implementation: none yet — no code, migration, or test changes made this round.
 - Affected tasks: new Task 36 (36.1-36.4), new Task 37 (checkpoint); Task Dependency Graph waves 59-63; Notes section updated.
+
+## V22 - 2026-11-27
+### Changes
+- Implemented Tasks 32-37 (every subtask of V18-V20's Tasks 32/34/36) as real code — Requirement 21 (User Profile), Requirements 17.12-17.13 (Notification List Pagination), and Requirement 22 (My Tasks Listing) are now live endpoints, not just spec/design/tasks.
+- User Profile (Requirement 21): `UpdateProfileSchema` and `get_profile`/`update_profile` added to `app/blueprints/users/schema.py`/`service.py`; new `profile_bp` Blueprint (`GET`/`PATCH /api/users/me`) in `app/blueprints/users/routes.py`, registered in `app/__init__.py` at `url_prefix="/api/users"` and documented in `app/openapi.py`.
+- Notification List Pagination (R17.12-17.13): `NotificationListQuerySchema` added to `app/blueprints/notifications/schema.py`; `list_notifications` in `service.py` now takes `page`/`per_page` and returns `(items, total)`; the `GET /api/notifications` route now returns `{"items": [...], "pagination": {...}}`.
+- My Tasks Listing (Requirement 22): `MyTaskCardSchema` (extends `boards/schema.py`'s `CardSummarySchema`) added to `app/blueprints/cards/schema.py`; `card_service.list_my_cards` added; new `my_cards_bp` Blueprint (`GET /api/cards/mine`) in `app/blueprints/cards/routes.py`, registered in `app/__init__.py` at `url_prefix="/api/cards"` and documented in `app/openapi.py`.
+- New test files: `tests/blueprints/notifications/` (new, 7 tests) and `tests/blueprints/cards/` (new, 5 tests) — neither blueprint had route tests before this round; `tests/blueprints/users/test_routes.py` gained 9 profile tests.
+- One bug found and fixed during implementation, not a design change: `GET /api/notifications`'s route docstring originally described its new `{"items": ..., "pagination": ...}` response shape with literal `"key":` pairs in the YAML `description` field, which broke `apispec`'s YAML parsing of every route docstring (`mapping values are not allowed here`) the moment the app's OpenAPI spec was built — caught by building `app.openapi.spec` directly (not by the test suite, which never exercises `app.openapi` at app-factory-construction time the way `/api/openapi.json`'s own route does on first request). Reworded to prose with no embedded `: ` pairs.
+
+### Reason
+- Per user request, to implement Tasks 32-37, whose requirements.md/design.md/tasks.md were added across V18-V20.
+
+### Impact
+- Affected requirements: none (already added in V18-V20).
+- Affected design: none (already added in V18-V20).
+- Affected implementation: `app/blueprints/users/schema.py`, `app/blueprints/users/service.py`, `app/blueprints/users/routes.py`, `app/blueprints/notifications/schema.py`, `app/blueprints/notifications/service.py`, `app/blueprints/notifications/routes.py`, `app/blueprints/cards/schema.py`, `app/blueprints/cards/service.py`, `app/blueprints/cards/routes.py`, `app/__init__.py`, `app/openapi.py`, `tests/blueprints/users/test_routes.py`, `tests/blueprints/notifications/` (new), `tests/blueprints/cards/` (new). Full suite (139 tests: the pre-existing 118 plus 21 new) passes; `/api/users/me`, `/api/cards/mine`, and the updated `/api/notifications` confirmed live and documented at `/api/openapi.json`. No migration needed — none of these three additions add a database column.
+- Affected tasks: Tasks 32.1-32.3, 33, 34.1-34.3, 35, 36.1-36.4, and 37 all marked complete in tasks.md, each with a resolution note.

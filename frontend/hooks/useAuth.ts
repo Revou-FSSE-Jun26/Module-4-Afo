@@ -1,14 +1,16 @@
 "use client";
 
 /**
- * `useAuth` — Requirements 1, 2, 19.
+ * `useAuth` — Requirements 1, 2, 19, 26.
  *
  * Exposes the current Session (`user`/`token`/`isHydrating`) plus the
- * `register`/`login`/`changePassword` request functions that talk to the
- * backend's `users` blueprint (Auth_Service — `POST /api/auth/register`,
- * `POST /api/auth/login`, `PATCH /api/auth/password`) and establish the
+ * `register`/`login`/`changePassword`/`updateProfile` request functions
+ * that talk to the backend's `users` blueprint (Auth_Service —
+ * `POST /api/auth/register`, `POST /api/auth/login`,
+ * `PATCH /api/auth/password`, `PATCH /api/users/me`) and establish the
  * Session via `AuthContext`'s `login()` primitive (Task 1.7) on
- * register/login success.
+ * register/login success, or update it via `updateUser()` on a
+ * successful profile update (Requirement 26.2).
  */
 
 import { useAuthContext } from "../context/AuthContext";
@@ -31,6 +33,11 @@ export interface ChangePasswordData {
   new_password: string;
 }
 
+export interface UpdateProfileData {
+  name: string;
+  email: string;
+}
+
 interface LoginResponse {
   token: string;
   id: string;
@@ -39,7 +46,14 @@ interface LoginResponse {
 }
 
 export function useAuth() {
-  const { user, token, isHydrating, login: establishSession, logout } = useAuthContext();
+  const {
+    user,
+    token,
+    isHydrating,
+    login: establishSession,
+    updateUser,
+    logout,
+  } = useAuthContext();
 
   /**
    * Logs in with `data` and, on success, establishes the Session (stores
@@ -89,5 +103,31 @@ export function useAuth() {
     });
   }
 
-  return { user, token, isHydrating, login, register, changePassword, logout };
+  /**
+   * Updates the authenticated User's `name`/`email` (Requirement 26.2).
+   * On success, replaces `AuthContext`'s `user` via `updateUser()` —
+   * unlike `login()`, this never issues a new token. Lets any `ApiError`
+   * thrown by `apiRequest` propagate to the caller (`useProfileForm`), in
+   * particular `CONFLICT` for a duplicate email (26.3).
+   */
+  async function updateProfile(data: UpdateProfileData): Promise<User> {
+    const nextUser = await apiRequest<User>("/api/users/me", {
+      method: "PATCH",
+      token,
+      body: data,
+    });
+    updateUser(nextUser);
+    return nextUser;
+  }
+
+  return {
+    user,
+    token,
+    isHydrating,
+    login,
+    register,
+    changePassword,
+    updateProfile,
+    logout,
+  };
 }

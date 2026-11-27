@@ -30,6 +30,7 @@
  * touch.
  */
 
+import { BaseBadge } from "../shared/BaseBadge";
 import { BaseButton } from "../shared/BaseButton";
 import { BaseInput } from "../shared/BaseInput";
 import { BaseModal } from "../shared/BaseModal";
@@ -48,7 +49,7 @@ import { useCardDetailForm } from "../../hooks/useCardDetailForm";
 import { findCard } from "../../utils/boardTransforms";
 import { getErrorMessage } from "../../utils/errorMessages";
 import { canEditContent } from "../../utils/permissions";
-import { LABEL_COLOR_CLASSES, type LabelColor } from "../../utils/labelColors";
+import type { LabelColor } from "../../utils/labelColors";
 
 export interface CardDetailViewProps {
   columnId: string;
@@ -156,14 +157,9 @@ export function CardDetailView({ columnId, cardId, onClose }: CardDetailViewProp
                   {assignedLabelIds.map((labelId) => {
                     const label = labels.find((l) => l.id === labelId);
                     return label ? (
-                      <span
-                        key={labelId}
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium text-foreground ${
-                          LABEL_COLOR_CLASSES[label.color as LabelColor] ?? "bg-muted"
-                        }`}
-                      >
+                      <BaseBadge key={labelId} color={label.color as LabelColor}>
                         {label.name}
-                      </span>
+                      </BaseBadge>
                     ) : null;
                   })}
                 </div>

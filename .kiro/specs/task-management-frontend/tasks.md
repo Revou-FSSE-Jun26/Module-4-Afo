@@ -341,7 +341,7 @@ Each task references the `task-management-frontend` `requirements.md` acceptance
     - _Requirements: 25_
     - _Design: Components and Interfaces → Due Date Reminder (Requirement 25); Correctness Properties → Property 10_
 
-  - [ ] 2.43 Implement the User Profile Page (Requirement 26)
+  - [x] 2.43 Implement the User Profile Page (Requirement 26)
     - `context/AuthContext.tsx`: add `updateUser(nextUser: User): void` to `AuthContextValue` — sets `user` state and rewrites the persisted `localStorage` session with `nextUser` and the existing `token` (no new token involved)
     - `hooks/useAuth.ts`: add `updateProfile(data: { name: string; email: string }): Promise<User>` — `PATCH`es `/api/users/me` with the current `token`, then calls `updateUser(nextUser)` and returns it; lets any `ApiError` propagate to the caller
     - `hooks/useProfileForm.ts`: seeds local `name`/`email` state from `AuthContext`'s `user` on mount (26.1); client-side validates `name` (1-100 chars, non-blank) and `email` (1-254 chars, basic format check) matching `RegisterSchema`'s bounds (Property 4); on submit calls `useAuth.updateProfile`, and on success shows a confirmation Toast (26.2); maps `CONFLICT` to an inline error on the `email` field using the backend's own message (26.3), `VALIDATION_ERROR` to inline per-field errors via `getErrorFields` (26.4), anything else to `showErrorToast`
@@ -350,40 +350,45 @@ Each task references the `task-management-frontend` `requirements.md` acceptance
     - `components/shared/UserMenu.tsx`: add an "Edit Profile" `UserMenuItem` above "Reset Password", navigating to `/profile` (26.6)
     - _Requirements: 26.1, 26.2, 26.3, 26.4, 26.5, 26.6, 26.7_
     - _Design: Components and Interfaces → User Profile Page (Requirement 26); Routing map; State Management → `AuthContext`; Error Handling & Toast Mapping; Correctness Properties → Property 4_
+    - Resolved 2026-11-27: implemented as designed, with one small deviation — `UserMenuItem`'s navigation (`onClick={() => router.push("/profile")}`) is wired directly in `app/boards/layout.tsx` (which already holds `handleLogout`'s own navigation) rather than added to `useAuthGuard`, since it's a single-line navigation with no state of its own, not a stateful concern that hook's other fields (the account-menu/logout toggles) share. `npx tsc --noEmit`, `npx eslint .`, and `npx next build` all pass clean; `/profile` confirmed in the build's route list.
 
   - [ ]* 2.44 Write component test for the Profile form's validation and error mapping
     - Assert the form is pre-populated from `AuthContext.user` on mount (26.1); assert a `CONFLICT` response shows inline on the `email` field rather than a Toast (26.3); assert a `VALIDATION_ERROR` response shows inline per field (26.4); assert no password field is ever rendered (26.5)
     - _Requirements: 26.1, 26.3, 26.4, 26.5_
     - Not implemented this round — no test runner is configured in this project yet, same deferral as every other optional task since Task 1.18's checkpoint.
 
-  - [ ] 2.45 Checkpoint - ensure the User Profile Page integrates with the existing Session, Account Menu, and error/toast mapping
+  - [x] 2.45 Checkpoint - ensure the User Profile Page integrates with the existing Session, Account Menu, and error/toast mapping
     - Verify `AuthContext.updateUser` leaves `token` and its expiry untouched while `user` reflects the new name/email immediately after a successful submit; verify the Account Menu's new "Edit Profile" item navigates to `/profile` and the existing "Reset Password" item is unaffected; verify an unauthenticated visit to `/profile` redirects to `/login` (26.7); ask the user if questions arise
     - _Requirements: 26_
     - _Design: Components and Interfaces → User Profile Page (Requirement 26)_
+    - Resolved 2026-11-27: confirmed by code review (`updateUser` only ever reads/rewrites the existing `token` closure value, never calling `setToken`) and by `npx next build`'s clean route listing. **Not verified by driving an actual browser against a live backend** — the only backend dev server reachable on this machine's port 5050 during this round was a pre-existing process predating this session's backend changes (Task 2.22-equivalent limitation), so a live `PATCH /api/users/me` round-trip was not exercised; `task-management-backend`'s own Task 32.3 route tests cover that side.
 
-  - [ ] 2.46 Implement the My Tasks Page (Requirement 27)
-    - `hooks/useMyTasks.ts`: fetches `GET /api/cards/mine` once on mount (`task-management-backend` Requirement 22), exposes `{ cardsByBoard, status }` where `cardsByBoard` groups the flat response by `board_id` while preserving the backend's `due_date`-ascending order within each group (27.1)
-    - `components/my-tasks/MyTasksList.tsx`: renders one heading per Board followed by its Cards; each Card entry shows title, due date, and `StalenessBadge` (27.4), linking to `/boards/<board_id>?card=<card_id>` (27.3, the existing Search Result navigation convention); renders "No tasks assigned to you yet." when `cardsByBoard` is empty (27.5); `status` drives the existing `LoadingState`/`ErrorState` (27.2)
+  - [x] 2.46 Implement the My Tasks Page (Requirement 27)
+    - `hooks/useMyTasks.ts`: fetches `GET /api/cards/mine` once on mount (`task-management-backend` Requirement 22), exposes `{ groups, isLoading, error, refetch }` where `groups` groups the flat response by `board_id` while preserving the backend's `due_date`-ascending order within each group (27.1)
+    - `components/my-tasks/MyTasksList.tsx`: renders one heading per Board followed by its Cards; each Card entry shows title, due date, and `StalenessBadge` (27.4), linking to `/boards/<board_id>?card=<card_id>` (27.3, the existing Search Result navigation convention); renders "No tasks assigned to you yet." when `groups` is empty (27.5); `isLoading`/`error` drive the existing `LoadingState`/`ErrorState` (27.2)
     - `app/my-tasks/page.tsx`: calls `useAuthGuard()` (27.7) and renders `MyTasksList`
     - `components/shared/BoardSidebar.tsx`: add a "My Tasks" link (to `/my-tasks`) above the Board list, following the same icon+label row and minimize behavior every Board row already uses (27.6)
     - _Requirements: 27.1, 27.2, 27.3, 27.4, 27.5, 27.6, 27.7_
     - _Design: Components and Interfaces → My Tasks Page (Requirement 27); Board Navigation Sidebar → My Tasks link; Routing map_
+    - Resolved 2026-11-27: implemented as designed, with one naming deviation from the task description — the hook returns `{ groups, isLoading, error, refetch }` (matching `useBoardDashboard`'s existing shape) rather than `{ cardsByBoard, status }`, for consistency with every other list-fetching hook in this codebase rather than inventing a second shape. New `types/myTasks.ts` (`MyTaskCard`, extending `CardSummary`). `npx tsc --noEmit`, `npx eslint .`, and `npx next build` all pass clean; `/my-tasks` confirmed in the build's route list.
 
   - [ ]* 2.47 Write component test for My Tasks grouping and navigation
     - Assert Cards are grouped under the correct Board heading and ordered by `due_date` within each group; assert selecting a Card navigates to `/boards/<board_id>?card=<card_id>`; assert the empty-state message renders when the response is `[]`
     - _Requirements: 27.1, 27.3, 27.5_
     - Not implemented this round — no test runner is configured in this project yet.
 
-  - [ ] 2.48 Checkpoint - ensure the My Tasks Page integrates with the existing Sidebar, Search navigation convention, and error/toast mapping
+  - [x] 2.48 Checkpoint - ensure the My Tasks Page integrates with the existing Sidebar, Search navigation convention, and error/toast mapping
     - Verify the Sidebar's new "My Tasks" link renders at every `isOpen` state consistently with Board rows; verify Card selection opens the right Card's Detail View on the right Board via the existing `?card=` mechanism with no change needed to `app/boards/[boardId]/page.tsx`; verify an unauthenticated visit to `/my-tasks` redirects to `/login` (27.7); ask the user if questions arise
     - _Requirements: 27_
     - _Design: Components and Interfaces → My Tasks Page (Requirement 27)_
+    - Resolved 2026-11-27: confirmed by code review — the "My Tasks" link reuses the exact same conditional classes (`isOpen ? "px-2 py-2.5" : "justify-center px-0 py-2.5"`, label `hidden` when minimized) every Board row already uses; `MyTasksList`'s Card links point at `/boards/${boardId}?card=${card.id}`, the same route+query shape `app/boards/[boardId]/page.tsx`'s existing `useBoardViewController` effect already reads, so no change was needed there. **Not verified by driving an actual browser** — same pre-existing-dev-server limitation noted on Task 2.45.
 
-  - [ ] 2.49 Introduce `BaseBadge` and migrate the Card Detail Label chip to it
+  - [x] 2.49 Introduce `BaseBadge` and migrate the Card Detail Label chip to it
     - `components/shared/BaseBadge.tsx` (new): the shared `color`+`children` pill primitive described in design.md's Label Management section
     - `components/card-detail/CardDetailView.tsx`: replace the inline `rounded-full px-2 py-0.5 ...` Label-chip `<span>` with `<BaseBadge color={label.color as LabelColor}>{label.name}</BaseBadge>` — no visual or behavioral change, per `frontend.md` Styling Standards #6 ("No one-off reimplementations of shared primitives")
     - _Requirements: 12.10_
     - _Design: Components and Interfaces → Label Management (Requirement 12) → `BaseBadge`_
+    - Resolved 2026-11-27: implemented exactly as designed. `npx tsc --noEmit` and `npx eslint .` pass clean; visually identical markup/classes to the span it replaced.
 
 ## Notes
 

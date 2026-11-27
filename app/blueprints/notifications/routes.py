@@ -11,10 +11,15 @@ its recipient User, not to a Board path segment, so these routes resolve
 to `/api/notifications...` directly.
 """
 
-from flask import Blueprint, g
+from math import ceil
+
+from flask import Blueprint, g, request
 
 from app.blueprints.notifications import service as notification_service
-from app.blueprints.notifications.schema import NotificationResponseSchema
+from app.blueprints.notifications.schema import (
+    NotificationListQuerySchema,
+    NotificationResponseSchema,
+)
 from app.extensions import token_required
 from app.responses import success_response
 
@@ -22,31 +27,59 @@ notifications_bp = Blueprint("notifications", __name__)
 
 notification_response_schema = NotificationResponseSchema()
 notification_list_response_schema = NotificationResponseSchema(many=True)
+notification_list_query_schema = NotificationListQuerySchema()
 
 
 @notifications_bp.get("/notifications")
 @token_required
 def list_notifications():
-    """List the requesting User's own Notifications, newest first.
+    """List the requesting User's own Notifications, newest first, paginated.
     ---
     get:
       summary: List my Notifications
       tags: [Notifications]
       security:
         - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
       responses:
         200:
-          description: List of Notifications
-          content:
-            application/json:
-              schema:
-                type: array
-                items: NotificationResponseSchema
+          description: A page of Notifications, as an object with an "items" array and a "pagination" object (page, per_page, total, total_pages)
+        400:
+          description: Validation error (page/per_page not a positive integer, or per_page over 100)
         401:
           description: Authentication required
     """
-    notifications = notification_service.list_notifications(g.current_user)
-    return success_response(notification_list_response_schema.dump(notifications))
+    query = notification_list_query_schema.load(request.args)
+    items, total = notification_service.list_notifications(
+        g.current_user, query["page"], query["per_page"]
+    )
+    total_pages = ceil(total / query["per_page"]) if total else 0
+    return success_response(
+        {
+            "items": notification_list_response_schema.dump(items),
+            "pagination": {
+                "page": query["page"],
+                "per_page": query["per_page"],
+                "total": total,
+                "total_pages": total_pages,
+            },
+        }
+    )
 
 
 @notifications_bp.get("/notifications/unread-count")

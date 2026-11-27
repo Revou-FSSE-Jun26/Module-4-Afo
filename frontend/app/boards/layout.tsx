@@ -22,6 +22,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuthGuard } from "../../hooks/useAuthGuard";
 import { BaseButton } from "../../components/shared/BaseButton";
 import { BaseModal } from "../../components/shared/BaseModal";
@@ -36,6 +37,7 @@ import { NotificationProvider } from "../../context/NotificationContext";
 import { SearchProvider } from "../../context/SearchContext";
 
 export default function BoardsLayout({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const {
     user,
     shouldRenderContent,
@@ -64,6 +66,7 @@ export default function BoardsLayout({ children }: { children: ReactNode }) {
               <div className="ml-auto flex shrink-0 items-center gap-2">
                 <NotificationBell />
                 <UserMenu name={user.name}>
+                  <UserMenuItem onClick={() => router.push("/profile")}>Edit Profile</UserMenuItem>
                   <UserMenuItem onClick={openChangePassword}>Reset Password</UserMenuItem>
                 </UserMenu>
                 <BaseButton variant="secondary" onClick={handleLogout}>

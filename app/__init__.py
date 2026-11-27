@@ -12,7 +12,7 @@ from flask_cors import CORS
 from app.blueprints.analytics.routes import analytics_bp
 from app.blueprints.attachments.routes import attachments_bp
 from app.blueprints.boards.routes import boards_bp
-from app.blueprints.cards.routes import cards_bp
+from app.blueprints.cards.routes import cards_bp, my_cards_bp
 from app.blueprints.columns.routes import columns_bp
 from app.blueprints.comments.routes import comments_bp
 from app.blueprints.docs.routes import docs_bp
@@ -20,7 +20,7 @@ from app.blueprints.labels.routes import labels_bp
 from app.blueprints.memberships.routes import memberships_bp
 from app.blueprints.notifications.routes import notifications_bp
 from app.blueprints.search.routes import search_bp
-from app.blueprints.users.routes import users_bp
+from app.blueprints.users.routes import profile_bp, users_bp
 from app.config import config_by_name
 from app.error_handlers import register_error_handlers
 from app.extensions import db, migrate
@@ -37,10 +37,12 @@ def create_app(config_name=None):
     CORS(app, origins=app.config["CORS_ORIGINS"], supports_credentials=True)
     register_error_handlers(app)
     app.register_blueprint(users_bp, url_prefix="/api/auth")
+    app.register_blueprint(profile_bp, url_prefix="/api/users")
     app.register_blueprint(boards_bp, url_prefix="/api/boards")
     app.register_blueprint(memberships_bp, url_prefix="/api/boards")
     app.register_blueprint(columns_bp, url_prefix="/api/boards")
     app.register_blueprint(cards_bp, url_prefix="/api/boards")
+    app.register_blueprint(my_cards_bp, url_prefix="/api/cards")
     app.register_blueprint(labels_bp, url_prefix="/api/boards")
     app.register_blueprint(comments_bp, url_prefix="/api/boards")
     app.register_blueprint(attachments_bp, url_prefix="/api/boards")

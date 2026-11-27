@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * `BoardSidebar` — Requirement 22. Renders only; collapse/toggle state,
+ * `BoardSidebar` — Requirement 22 (plus a fixed "My Tasks" link,
+ * Requirement 27.6). Renders only; collapse/toggle state,
  * active-Board derivation, and the create-Board modal's open state live
  * in `useBoardSidebar` (`frontend.md` Component Structure #6).
  *
@@ -71,6 +72,24 @@ function BoardIcon() {
   );
 }
 
+function TaskIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5 shrink-0"
+      aria-hidden="true"
+    >
+      <path d="M9 11l3 3L22 4" />
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+    </svg>
+  );
+}
+
 function PlusIcon() {
   return (
     <svg
@@ -125,6 +144,17 @@ export function BoardSidebar() {
             <ChevronIcon direction={isOpen ? "left" : "right"} />
           </button>
         </div>
+
+        <Link
+          href="/my-tasks"
+          title="My Tasks"
+          className={`flex items-center gap-3 rounded-lg text-base font-medium text-foreground hover:bg-muted ${
+            isOpen ? "px-2 py-2.5" : "justify-center px-0 py-2.5"
+          }`}
+        >
+          <TaskIcon />
+          <span className={`whitespace-nowrap ${isOpen ? "" : "hidden"}`}>My Tasks</span>
+        </Link>
 
         {isOpen && isLoading && <LoadingState message="Loading boards..." />}
         {isOpen && error && <ErrorState message={getErrorMessage(error)} onRetry={refresh} />}

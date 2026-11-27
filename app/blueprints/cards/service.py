@@ -30,6 +30,7 @@ from app.exceptions import (
     StalePositionException,
 )
 from app.extensions import db
+from app.models.board import Board
 from app.models.card import Card
 from app.models.card_label import CardLabel
 from app.models.column import BoardColumn
@@ -362,3 +363,34 @@ def _compute_reordered_position(siblings, target_position):
     before = siblings[target_position - 1]
     after = siblings[target_position]
     return (before.position + after.position) / 2
+
+
+def list_my_cards(user):
+    """Returns every Card assigned to `user`, across every Board, ordered
+    by `due_date` ascending with nulls last (R22.1, R22.3).
+
+    No separate BoardMembership re-check is needed: R16.6 already
+    guarantees a Card's Assignee is always a current member of its
+    Board — a removed membership clears `assignee_id` in the same
+    transaction — so a stale "member of a Board I've been removed from"
+    case cannot occur here. Attaches `board_id`/`board_name` plus the
+    same computed fields `_attach_computed_fields` adds elsewhere, so
+    `MyTaskCardSchema` (which extends the Board-detail
+    `CardSummarySchema`) can dump the result directly.
+    """
+    rows = (
+        db.session.query(Card, Board.id, Board.name)
+        .join(BoardColumn, Card.column_id == BoardColumn.id)
+        .join(Board, BoardColumn.board_id == Board.id)
+        .filter(Card.assignee_id == user.id)
+        .order_by(Card.due_date.asc().nullslast())
+        .all()
+    )
+
+    cards = []
+    for card, board_id, board_name in rows:
+        _attach_computed_fields(card)
+        card.board_id = board_id
+        card.board_name = board_name
+        cards.append(card)
+    return cards

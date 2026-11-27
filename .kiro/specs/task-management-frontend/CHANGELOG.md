@@ -317,3 +317,20 @@
 - Affected design: new "My Tasks Page (Requirement 27)" section under Components and Interfaces; Board Navigation Sidebar section (new "My Tasks link" paragraph); Label Management section (new `BaseBadge` paragraph); Routing map (new row); Project structure tree (`app/my-tasks/`, `components/my-tasks/`, `components/shared/BaseBadge.tsx`, `hooks/useMyTasks.ts`).
 - Affected implementation: none yet — no code or test changes made this round.
 - Affected tasks: new Tasks 2.46-2.49; Notes section updated.
+
+## V22 - 2026-11-27
+### Changes
+- Implemented Tasks 2.43, 2.45, 2.46, 2.48, and 2.49 (every non-optional subtask of V20-V21's Tasks 2.43/2.46/2.49) as real code — Requirement 26 (User Profile Page) and Requirement 27 (My Tasks Page) are now live pages, and `BaseBadge` now backs the Card Detail Label chip. Tasks 2.44 and 2.47 (optional component tests) were not implemented, per the standing deferral since Task 1.18 (no test runner configured in this project).
+- User Profile (Requirement 26): `AuthContext.updateUser` added to `context/AuthContext.tsx`; `useAuth.updateProfile` added to `hooks/useAuth.ts`; new `hooks/useProfileForm.ts`, `components/account/ProfileForm.tsx`, `app/profile/page.tsx`; `components/shared/UserMenu.tsx`'s usage in `app/boards/layout.tsx` gained an "Edit Profile" item navigating to `/profile` (wired directly there via `useRouter`, not added to `useAuthGuard`, since it's a single-line navigation with no state of its own).
+- My Tasks (Requirement 27): new `types/myTasks.ts` (`MyTaskCard`), `hooks/useMyTasks.ts`, `components/my-tasks/MyTasksList.tsx`, `app/my-tasks/page.tsx`; `components/shared/BoardSidebar.tsx` gained a fixed "My Tasks" link above the Board list. One naming deviation from tasks.md's own description: `useMyTasks` returns `{ groups, isLoading, error, refetch }`, matching `useBoardDashboard`'s existing shape, rather than the `{ cardsByBoard, status }` shape the task description used — chosen for consistency with every other list-fetching hook in this codebase.
+- `BaseBadge` (Requirement 12.10): new `components/shared/BaseBadge.tsx`; `components/card-detail/CardDetailView.tsx`'s inline Label-chip `<span>` replaced with it, no visual change.
+- `npx tsc --noEmit`, `npx eslint .`, and `npx next build` all pass clean; the build's route list confirms `/profile` and `/my-tasks` are registered. **Not verified by driving an actual browser against a live backend**: the only process listening on the backend's dev port (5050) during this round was a pre-existing process that predated this session's backend changes (started independently, not by this session), so a live round-trip through `PATCH /api/users/me`/`GET /api/cards/mine` was not exercised end-to-end through the browser — `task-management-backend`'s own Tasks 32.3/36.4 route tests (CHANGELOG V22) cover that side via `pytest`.
+
+### Reason
+- Per user request, to implement Tasks 2.43-2.49, whose requirements.md/design.md/tasks.md were added across V20-V21, paired with `task-management-backend` CHANGELOG V22's implementation of the `GET`/`PATCH /api/users/me` and `GET /api/cards/mine` endpoints these pages call.
+
+### Impact
+- Affected requirements: none (already added in V20-V21).
+- Affected design: none (already added in V20-V21).
+- Affected implementation: `context/AuthContext.tsx`, `hooks/useAuth.ts`, `hooks/useProfileForm.ts` (new), `components/account/ProfileForm.tsx` (new), `app/profile/page.tsx` (new), `components/shared/UserMenu.tsx` usage in `app/boards/layout.tsx`, `types/myTasks.ts` (new), `hooks/useMyTasks.ts` (new), `components/my-tasks/MyTasksList.tsx` (new), `app/my-tasks/page.tsx` (new), `components/shared/BoardSidebar.tsx`, `components/shared/BaseBadge.tsx` (new), `components/card-detail/CardDetailView.tsx`.
+- Affected tasks: Tasks 2.43, 2.45, 2.46, 2.48, 2.49 marked complete, each with a resolution note; Tasks 2.44, 2.47 remain unchecked (optional, no test runner).

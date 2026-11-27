@@ -41,11 +41,19 @@ from app.blueprints.boards.schema import (
     CreateBoardSchema,
     UpdateBoardSchema,
 )
-from app.blueprints.cards.routes import create_card, delete_card, get_card, move_card, update_card
+from app.blueprints.cards.routes import (
+    create_card,
+    delete_card,
+    get_card,
+    list_my_cards,
+    move_card,
+    update_card,
+)
 from app.blueprints.cards.schema import (
     CardResponseSchema,
     CreateCardSchema,
     MoveCardSchema,
+    MyTaskCardSchema,
     UpdateCardSchema,
 )
 from app.blueprints.columns.routes import create_column, delete_column, rename_column, reorder_column
@@ -81,8 +89,13 @@ from app.blueprints.notifications.routes import list_notifications, mark_all_rea
 from app.blueprints.notifications.schema import NotificationResponseSchema
 from app.blueprints.search.routes import search
 from app.blueprints.search.schema import SearchResultSchema
-from app.blueprints.users.routes import login, register
-from app.blueprints.users.schema import LoginSchema, RegisterSchema, UserResponseSchema
+from app.blueprints.users.routes import get_profile, login, register, update_profile
+from app.blueprints.users.schema import (
+    LoginSchema,
+    RegisterSchema,
+    UpdateProfileSchema,
+    UserResponseSchema,
+)
 
 #: Every top-level input/output Marshmallow schema class across the 8
 #: blueprints, registered into `spec.components.schemas` under its own
@@ -95,6 +108,7 @@ _SCHEMAS = [
     RegisterSchema,
     LoginSchema,
     UserResponseSchema,
+    UpdateProfileSchema,
     CreateBoardSchema,
     UpdateBoardSchema,
     BoardResponseSchema,
@@ -111,6 +125,7 @@ _SCHEMAS = [
     UpdateCardSchema,
     MoveCardSchema,
     CardResponseSchema,
+    MyTaskCardSchema,
     CreateLabelSchema,
     UpdateLabelSchema,
     AssignLabelSchema,
@@ -132,6 +147,9 @@ _VIEWS = [
     # users blueprint (Auth_Service) -- the only two public routes.
     register,
     login,
+    # profile_bp (Auth_Service, GET/PATCH /api/users/me).
+    get_profile,
+    update_profile,
     # boards blueprint (Board_Service).
     create_board,
     list_boards,
@@ -159,6 +177,8 @@ _VIEWS = [
     update_card,
     delete_card,
     move_card,
+    # my_cards_bp (Card_Service, GET /api/cards/mine -- Requirement 22).
+    list_my_cards,
     # labels blueprint (Label_Service).
     create_label,
     list_labels,

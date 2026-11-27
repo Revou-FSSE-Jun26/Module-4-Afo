@@ -1,9 +1,10 @@
 """Marshmallow schemas for the `cards` blueprint (Card_Service).
 
-See design.md "`cards` blueprint — Card_Service" and "Card staleness
-computation", and requirements.md Requirement 7 (Card Management),
-Requirement 8 (Card Move and Reorder), and Requirement 13 (Card Staleness
-Indicator).
+See design.md "`cards` blueprint — Card_Service", "My Tasks Listing
+(Requirement 22)", and "Card staleness computation", and requirements.md
+Requirement 7 (Card Management), Requirement 8 (Card Move and Reorder),
+Requirement 13 (Card Staleness Indicator), and Requirement 22 (My Tasks
+Listing).
 
 `CreateCardSchema`/`UpdateCardSchema` validate only the request shape (R7.2:
 `title` present when required, 1-255 chars; `description` at most 10,000
@@ -25,6 +26,8 @@ optimistic-locking conflict detection (R8.6).
 """
 
 from marshmallow import Schema, fields, validate
+
+from app.blueprints.boards.schema import CardSummarySchema
 
 #: Shared validator for `title`, applied identically on create and update so
 #: both reject a missing, empty, or over-length title the same way (R7.1,
@@ -123,3 +126,17 @@ class CardResponseSchema(Schema):
     is_stale = fields.Boolean(dump_only=True)
     days_in_column = fields.Decimal(as_string=True, dump_only=True)
     assignee_id = fields.UUID(dump_only=True, allow_none=True)
+
+
+class MyTaskCardSchema(CardSummarySchema):
+    """Serializes a Card returned by `GET /api/cards/mine` (R22).
+
+    Extends the Board-detail `CardSummarySchema` (`boards/schema.py`,
+    R3.10) — the same per-Card fields (title, due_date, is_stale,
+    days_in_column, label_ids, comment_count, assignee_id, version,
+    R22.2) — with `board_id`/`board_name`, since this list spans every
+    Board the requesting User belongs to rather than nesting under one.
+    """
+
+    board_id = fields.UUID(dump_only=True)
+    board_name = fields.String(dump_only=True)

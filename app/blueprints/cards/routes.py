@@ -1,13 +1,19 @@
 """Routes for the `cards` blueprint (Card_Service).
 
-All five routes are protected (`@token_required`), per backend.md Section
+All routes are protected (`@token_required`), per backend.md Section
 4: only `POST /api/auth/register` and `POST /api/auth/login` are exempt.
-See design.md "`cards` blueprint — Card_Service" and requirements.md
-Requirement 7 (Card Management) and Requirement 8 (Card Move and Reorder).
+See design.md "`cards` blueprint — Card_Service" and "My Tasks Listing
+(Requirement 22)", and requirements.md Requirement 7 (Card Management),
+Requirement 8 (Card Move and Reorder), and Requirement 22 (My Tasks
+Listing).
 
-Registered on the app factory under the `/api/boards` prefix (Task 13.4),
-so these routes resolve to `/api/boards/<board_id>/columns/<column_id>/
-cards...` and `/api/boards/<board_id>/cards/<card_id>/move`.
+Two `Blueprint` objects live in this module: `cards_bp` (registered at
+`url_prefix="/api/boards"`) resolves to `/api/boards/<board_id>/columns/
+<column_id>/cards...` and `/api/boards/<board_id>/cards/<card_id>/move`;
+`my_cards_bp` (registered at `url_prefix="/api/cards"`) resolves to
+`/api/cards/mine` — a cross-Board query with no single Board/Column to
+nest under, the same one-feature-directory-two-Blueprint-objects pattern
+`profile_bp` uses inside `users/`.
 """
 
 from flask import Blueprint, g, request
@@ -17,17 +23,20 @@ from app.blueprints.cards.schema import (
     CardResponseSchema,
     CreateCardSchema,
     MoveCardSchema,
+    MyTaskCardSchema,
     UpdateCardSchema,
 )
 from app.extensions import token_required
 from app.responses import success_response
 
 cards_bp = Blueprint("cards", __name__)
+my_cards_bp = Blueprint("my_cards", __name__)
 
 create_card_schema = CreateCardSchema()
 update_card_schema = UpdateCardSchema()
 move_card_schema = MoveCardSchema()
 card_response_schema = CardResponseSchema()
+my_task_card_response_schema = MyTaskCardSchema(many=True)
 
 
 @cards_bp.post("/<uuid:board_id>/columns/<uuid:column_id>/cards")
@@ -269,3 +278,28 @@ def move_card(board_id, card_id):
     data = move_card_schema.load(request.get_json())
     card = card_service.move_card(board_id, card_id, data, g.current_user)
     return success_response(card_response_schema.dump(card))
+
+
+@my_cards_bp.get("/mine")
+@token_required
+def list_my_cards():
+    """List every Card assigned to me, across every Board.
+    ---
+    get:
+      summary: List my assigned Cards ("My Tasks")
+      tags: [Cards]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Cards assigned to the requesting User, ordered by due_date ascending (nulls last)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: MyTaskCardSchema
+        401:
+          description: Authentication required
+    """
+    cards = card_service.list_my_cards(g.current_user)
+    return success_response(my_task_card_response_schema.dump(cards))

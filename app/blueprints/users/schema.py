@@ -2,7 +2,8 @@
 
 See design.md "`users` blueprint — Auth_Service" and requirements.md
 Requirement 1 (User Registration), Requirement 2 (User Authentication),
-and Requirement 15 (Password Change).
+Requirement 15 (Password Change), and Requirement 21 (User Profile
+Management).
 """
 
 from marshmallow import Schema, ValidationError, fields, validate
@@ -71,6 +72,27 @@ class ChangePasswordSchema(Schema):
         required=True,
         load_only=True,
         validate=validate.Length(min=8, max=128),
+    )
+
+
+class UpdateProfileSchema(Schema):
+    """Validates a profile update request body.
+
+    Validates: Requirement 21.4. Both `name` and `email` are required —
+    a full-replace update, the same convention Board rename (R3.5) and
+    Label rename (R9.11) already use — with bounds matching
+    `RegisterSchema` (R21.2). Whether `email` collides with a different
+    User's email is a data-dependent check performed by
+    `user_service.update_profile`, not here (R21.3).
+    """
+
+    name = fields.String(
+        required=True,
+        validate=[validate.Length(min=1, max=100), _not_blank],
+    )
+    email = fields.String(
+        required=True,
+        validate=[validate.Length(min=1, max=254), validate.Email()],
     )
 
 

@@ -661,64 +661,77 @@ not-found precedence) are implemented in a final cross-cutting section.
   - Ensure all tests pass, ask the user if questions arise.
   - Resolved 2026-11-27: full suite (118 tests — the pre-existing 104 plus 14 new `tests/blueprints/analytics/test_routes.py` tests covering per-column counts, the completed-this-week window and its no-Done_Column/reassignment boundaries, member-activity scoping (including the all-zero-member and outside-the-window cases), forbidden/not-found/unauthenticated cases, and the done-column set/clear endpoints) passes. `/api/boards/<board_id>/analytics` and `/api/boards/<board_id>/done-column` confirmed registered on the live app factory and documented in `/api/openapi.json`. Migration `1f898b21a483` applied to the dev database.
 
-- [ ] 32. Implement User Profile (Requirement 21)
-  - [ ] 32.1 Implement `UpdateProfileSchema` and `get_profile`/`update_profile` service functions
+- [x] 32. Implement User Profile (Requirement 21)
+  - [x] 32.1 Implement `UpdateProfileSchema` and `get_profile`/`update_profile` service functions
     - `app/blueprints/users/schema.py`: `UpdateProfileSchema` (`name` required `Length(1, 100)` + not-blank, matching `RegisterSchema.name`; `email` required `Length(1, 254)` + `Email()`, matching `RegisterSchema.email`). `app/blueprints/users/service.py`: `get_profile(user)` (pass-through, no query); `update_profile(user, data)` checks `data["email"]` case-insensitively against every other User (`User.email == data["email"]` excluding `user.id`), raises `EmailAlreadyRegisteredException` on a match, otherwise sets `user.name`/`user.email` and commits — never reads or writes `password_hash`
     - _Requirements: 21.1, 21.2, 21.3, 21.5_
     - _Design: `users` blueprint — Auth_Service → Profile (R21); Error Handling_
+    - Resolved 2026-11-27: implemented exactly as designed, including the `IntegrityError` race fallback already used by `register_user`.
 
-  - [ ] 32.2 Implement `profile_bp` with `GET`/`PATCH /api/users/me`, register the blueprint, and register its schema with the OpenAPI spec
+  - [x] 32.2 Implement `profile_bp` with `GET`/`PATCH /api/users/me`, register the blueprint, and register its schema with the OpenAPI spec
     - `app/blueprints/users/routes.py`: new `profile_bp = Blueprint("profile", __name__)` with `@profile_bp.get("/me")` and `@profile_bp.patch("/me")`, both `@token_required`, using `g.current_user` and the existing `UserResponseSchema` for the response; `app/__init__.py`: `app.register_blueprint(profile_bp, url_prefix="/api/users")`; `app/openapi.py`: `UpdateProfileSchema` added to `_SCHEMAS` and the two new path operations added to `_VIEWS`, per Requirement 14.1 (Auth_Service already enumerated — no change to that list)
     - _Requirements: 21.1, 21.2, 21.6_
     - _Design: `users` blueprint — Auth_Service → Profile (R21)_
+    - Resolved 2026-11-27: implemented exactly as designed. Verified `GET /api/openapi.json` includes `/api/users/me` (get, patch).
 
-  - [ ] 32.3 Write route tests for the profile endpoints
+  - [x] 32.3 Write route tests for the profile endpoints
     - `tests/blueprints/users/test_routes.py`: `GET /api/users/me` returns own profile with no `password`/`password_hash` key (R21.1); `PATCH` success updates name and email (R21.2); re-submitting the User's own current email with a new name succeeds (R21.3 self-exclusion); submitting another User's existing email returns 409 and leaves the row unchanged (R21.3); missing/empty/over-length name and missing/malformed/over-length email each return 400 identifying the field (R21.4); no token returns 401 on both routes (R21.6)
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.6_
+    - Resolved 2026-11-27: 9 new tests added, all passing.
 
-- [ ] 33. Checkpoint - ensure User Profile integrates with existing authorization and the full test suite
+- [x] 33. Checkpoint - ensure User Profile integrates with existing authorization and the full test suite
   - Ensure all tests pass, ask the user if questions arise.
+  - Resolved 2026-11-27: full suite passes (see Task 37's final count).
 
-- [ ] 34. Implement Notification List Pagination (Requirements 17.12, 17.13)
-  - [ ] 34.1 Add `NotificationListQuerySchema` and update `list_notifications`
+- [x] 34. Implement Notification List Pagination (Requirements 17.12, 17.13)
+  - [x] 34.1 Add `NotificationListQuerySchema` and update `list_notifications`
     - `app/blueprints/notifications/schema.py`: `NotificationListQuerySchema` (`page` optional positive integer, default 1; `per_page` optional positive integer, default 20, max 100). `app/blueprints/notifications/service.py`: `list_notifications(user, page, per_page)` replaces the current no-argument signature — one `COUNT` query plus one `OFFSET`/`LIMIT` query, both scoped to `user.id` and ordered newest-first (unchanged from R17.7), returning `(items, total)`
     - _Requirements: 17.12, 17.13_
     - _Design: Notifications (Requirement 17) → Pagination_
+    - Resolved 2026-11-27: implemented exactly as designed, with `load_default` (not `strict=True`, unlike `MoveCardSchema.target_position`) on both fields, since query-string values always arrive as plain strings.
 
-  - [ ] 34.2 Update the `GET /api/notifications` route and its OpenAPI registration
+  - [x] 34.2 Update the `GET /api/notifications` route and its OpenAPI registration
     - `app/blueprints/notifications/routes.py`: load `NotificationListQuerySchema` from `request.args`, call the updated `list_notifications`, compute `total_pages = ceil(total / per_page)` (`0` when `total == 0`), and return `{"items": [...], "pagination": {"page", "per_page", "total", "total_pages"}}` as `data` instead of a bare array; `app/openapi.py`: add `page`/`per_page` as documented query parameters on this path operation
     - _Requirements: 17.12_
     - _Design: Notifications (Requirement 17) → Pagination_
+    - Resolved 2026-11-27: implemented as designed. One fix found while verifying the OpenAPI build: the route docstring's YAML response `description` originally quoted the `{"items": ..., "pagination": ...}` shape with literal `"key":` pairs, which `apispec`'s YAML parser read as a nested mapping and failed to load — reworded to prose with no embedded `: ` pairs. No `NotificationListQuerySchema`/response schema was added to `app/openapi.py`'s `_SCHEMAS`, matching the existing `search` blueprint's precedent of hand-declaring query parameters in the docstring rather than registering a query-schema component.
 
-  - [ ] 34.3 Write route tests for pagination
-    - `tests/blueprints/notifications/test_routes.py`: a User with more Notifications than one page gets the correct slice and `pagination` metadata on page 2; omitting both query parameters defaults to `page=1`/`per_page=20`; `page=0`, a non-integer `per_page`, and `per_page=101` each return 400; existing non-paginated assertions against this endpoint's response shape updated for the new `items`/`pagination` envelope
+  - [x] 34.3 Write route tests for pagination
+    - `tests/blueprints/notifications/test_routes.py` (new): a User with more Notifications than one page gets the correct slice and `pagination` metadata on page 2; omitting both query parameters defaults to `page=1`/`per_page=20`; an empty list returns `total_pages: 0`; `page=0`, a non-integer `per_page`, and `per_page=101` each return 400; a Notification belonging to a different User is excluded; no token returns 401
     - _Requirements: 17.12, 17.13_
+    - Resolved 2026-11-27: 7 new tests added (Notifications were inserted directly via the `session` fixture rather than through the event-driven triggers, since this file exercises only the list endpoint's pagination), all passing.
 
-- [ ] 35. Checkpoint - ensure Notification List Pagination integrates with the existing test suite
+- [x] 35. Checkpoint - ensure Notification List Pagination integrates with the existing test suite
   - Ensure all tests pass, ask the user if questions arise.
+  - Resolved 2026-11-27: full suite passes (see Task 37's final count).
 
-- [ ] 36. Implement My Tasks Listing (Requirement 22)
-  - [ ] 36.1 Implement `MyTaskCardSchema`
-    - `app/blueprints/cards/schema.py`: `MyTaskCardSchema` extends the existing `CardSummarySchema` (R3.10) with dump-only `board_id` and `board_name`
+- [x] 36. Implement My Tasks Listing (Requirement 22)
+  - [x] 36.1 Implement `MyTaskCardSchema`
+    - `app/blueprints/cards/schema.py`: `MyTaskCardSchema` extends the existing `CardSummarySchema` (R3.10, imported from `app/blueprints/boards/schema.py`) with dump-only `board_id` and `board_name`
     - _Requirements: 22.2_
     - _Design: My Tasks Listing (Requirement 22)_
+    - Resolved 2026-11-27: implemented exactly as designed.
 
-  - [ ] 36.2 Implement `card_service.list_my_cards`
+  - [x] 36.2 Implement `card_service.list_my_cards`
     - `app/blueprints/cards/service.py`: `list_my_cards(user)` queries `Card` joined through `Column` to `Board`, filtered to `Card.assignee_id == user.id`, ordered by `due_date` ascending with nulls last; no membership re-check needed (R16.6 already guarantees an Assignee is always a current Board member)
     - _Requirements: 22.1, 22.3, 22.4_
     - _Design: My Tasks Listing (Requirement 22)_
+    - Resolved 2026-11-27: implemented exactly as designed, using `Card.due_date.asc().nullslast()`.
 
-  - [ ] 36.3 Implement `my_cards_bp` with `GET /api/cards/mine`, register the blueprint, and register its schema with the OpenAPI spec
+  - [x] 36.3 Implement `my_cards_bp` with `GET /api/cards/mine`, register the blueprint, and register its schema with the OpenAPI spec
     - `app/blueprints/cards/routes.py`: new `my_cards_bp = Blueprint("my_cards", __name__)` with `@my_cards_bp.get("/mine")`, `@token_required`, dumping the result with `MyTaskCardSchema(many=True)`; `app/__init__.py`: `app.register_blueprint(my_cards_bp, url_prefix="/api/cards")`; `app/openapi.py`: `MyTaskCardSchema` added to `_SCHEMAS` and the new path operation added to `_VIEWS`
     - _Requirements: 22.1, 22.2, 22.5_
     - _Design: My Tasks Listing (Requirement 22)_
+    - Resolved 2026-11-27: implemented exactly as designed. Verified `GET /api/openapi.json` includes `/api/cards/mine` (get).
 
-  - [ ] 36.4 Write route tests for My Tasks
-    - `tests/blueprints/cards/test_routes.py` (or a new `tests/blueprints/cards/test_my_tasks.py`): a User assigned Cards on two different Boards gets both with correct `board_id`/`board_name` (R22.1, R22.2); a User with no assigned Cards gets `[]` (R22.4); due-date ordering with nulls last (R22.3); a Card assigned to someone else is excluded; no token returns 401 (R22.5)
+  - [x] 36.4 Write route tests for My Tasks
+    - `tests/blueprints/cards/test_routes.py` (new): a User assigned Cards on two different Boards gets both with correct `board_id`/`board_name` (R22.1, R22.2); a User with no assigned Cards gets `[]` (R22.4); due-date ordering with nulls last (R22.3); a Card assigned to someone else is excluded, and visible instead from that other User's own request (R22.1 negative/positive pair); no token returns 401 (R22.5)
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5_
+    - Resolved 2026-11-27: 5 new tests added, all passing. The "excludes cards assigned to others" test invites the second User to the Board first (`POST /api/boards/<id>/members`), since an assignment target must hold a BoardMembership (R16.4) before it can be assigned.
 
-- [ ] 37. Checkpoint - ensure My Tasks Listing integrates with existing authorization and the full test suite
+- [x] 37. Checkpoint - ensure My Tasks Listing integrates with existing authorization and the full test suite
   - Ensure all tests pass, ask the user if questions arise.
+  - Resolved 2026-11-27: full suite (139 tests — the pre-existing 118 plus 9 new `tests/blueprints/users/test_routes.py` profile tests, 7 new `tests/blueprints/notifications/test_routes.py` pagination tests, and 5 new `tests/blueprints/cards/test_routes.py` My Tasks tests) passes. `/api/users/me` (get, patch) and `/api/cards/mine` (get) confirmed registered on the live app factory and documented in `/api/openapi.json`; `GET /api/notifications` confirmed returning the new `items`/`pagination` envelope. No migration was needed for Tasks 32/34/36 — none of the three add a database column.
 
 ## Notes
 
