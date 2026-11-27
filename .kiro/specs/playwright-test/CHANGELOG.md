@@ -156,3 +156,43 @@
 - Affected design: design.md's `fixtures/auth.ts` section (documents `cleanupBoard`) and Execution section (documents the `retries`/`timeout` change and why).
 - Affected implementation tasks: tasks.md's Phase 3 checklist (all checked) and Notes (the three bug writeups, the `cleanupBoard` fixture, and the retries/timeout change).
 - `frontend/`: `hooks/useBoardSettings.ts`, `hooks/useNotificationPanel.ts`, `hooks/useBoardViewController.ts` — three small, isolated bug fixes, outside this spec's own files but made in service of it.
+
+## V12 - 2026-11-27
+### Changes
+- Deferred Task 4.1 (CI integration). No code changed; tasks.md's Task 4.1 is annotated as deferred rather than left silently unchecked.
+
+### Reason
+- Per user request, after asking what value CI integration would actually add: there is no `.github/workflows/` directory, or any CI, anywhere in this repo today — not for the backend's Pytest suite, not for the frontend (which has no Jest set up at all, despite Task 4.1's original wording assuming one), not for anything. Standing up this repo's first-ever CI pipeline (trigger conditions, a Postgres service container, seeding the three Test Users, secrets) is a larger decision than the task's original one-line scope implied. The user decided it isn't worth it yet for a project without existing CI usage; the suite runs fine locally via `npx playwright test` from `e2e/`.
+
+### Impact
+- Affected requirements: none.
+- Affected design: none (design.md's Testing Strategy → CI execution entry already described the intended shape; it's simply not built yet).
+- Affected implementation tasks: tasks.md's Task 4.1 annotated "Deferred" with the reasoning above; Phase 4's heading marked "— deferred". Revisit if/when the project adopts GitHub Actions.
+
+## V13 - 2026-11-27
+### Changes
+- Isolated the suite from the developer's own database and dev servers: the backend and frontend `webServer` entries now run on dedicated ports (`:5055`/`:3100`, not the project's normal `:5050`/`:3000`) against a new, dedicated `revotask_e2e` database (migrated, with the three Test Users registered), passed via each entry's `env` option (`DATABASE_URL`, `CORS_ORIGINS`, `NEXT_PUBLIC_API_BASE_URL`).
+- Added `E2E_DATABASE_URL` to `fixtures/env.ts`'s exports, and changed `E2E_BASE_URL`/`E2E_API_BASE_URL`'s defaults from `:3000`/`:5050` to `:3100`/`:5055`.
+- Added `distDir: process.env.E2E_DIST_DIR ? ".next-e2e" : ".next"` to `frontend/next.config.ts`, and `.next-e2e/` to `frontend/.gitignore`: `next dev` refuses a second instance sharing one `.next` directory even on a different port, which blocked the e2e frontend from starting alongside a developer's own running dev server.
+- Deleted 67 Boards from `revotask_dev` (pattern `^Board( Renamed)? <timestamp>-<suffix>$`, previewed before deleting, confirmed against every other Board name in the table first) — leftover from every run before this isolation existed. The developer's own Boards (e.g. "Kerja finance") were left untouched.
+
+### Reason
+- The user noticed `revotask_dev` filling up with dozens of Test Boards after running the suite and asked whether a separate database was needed. Root cause: `reuseExistingServer: true` pointed at the project's *normal* dev ports meant Playwright always reused whatever the developer already had running for their own manual use, writing every Journey's Boards into their real working database instead of an isolated one. Dedicated ports are necessary, not just a dedicated `DATABASE_URL`, since reusing the normal ports would keep attaching to the developer's own already-running (and differently-configured) servers regardless of any env override passed to a *new* process that never gets spawned.
+
+### Impact
+- Affected requirements: none.
+- Affected design: design.md's "Running processes" section (renamed to "Running processes, on dedicated ports and a dedicated database") and its Configuration and environment variables table, documenting the dedicated ports/database, the CORS fix, and the Next.js dev-server-lock fix.
+- Affected implementation tasks: none (this is a correction to Task 2.2's existing implementation, not a new task).
+- `frontend/next.config.ts`, `frontend/.gitignore`: additive (`distDir` override, new gitignore entry) — no behavior change for a normal `next dev`/`next build` run, since `E2E_DIST_DIR` is unset outside the e2e suite's own `webServer` process.
+
+## V14 - 2026-11-27
+### Changes
+- `playwright.config.ts`'s `reporter` now always includes the HTML reporter (`[["list"], ["html", { open: "never" }]]`), not only when `process.env.CI` is set. Added `e2e/README.md`, a short "how to run this" doc (setup, running, troubleshooting) separate from the spec docs.
+
+### Reason
+- The user ran `npx playwright show-report` after a local run and got "No report found" — the reporter was HTML-only on CI and plain `list` locally, so a local run never wrote `playwright-report/` for that command to open. `open: "never"` keeps a passing local run from popping a browser tab unasked, while still leaving the report on disk for `show-report` to find.
+
+### Impact
+- Affected requirements: none.
+- Affected design: none (design.md didn't specify the local/CI reporter split this changes).
+- Affected implementation tasks: none (a correction to Task 2.2's existing implementation).

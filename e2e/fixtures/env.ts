@@ -41,8 +41,18 @@ export function assertEnv(): void {
 
 assertEnv();
 
-export const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
-export const API_BASE_URL = process.env.E2E_API_BASE_URL ?? "http://localhost:5050";
+// Deliberately NOT the project's normal dev ports (3000/5050): those are
+// whatever the developer has running for their own manual use, pointed at
+// `revotask_dev`. Reusing them would mean every e2e run piggybacks on
+// that session and writes Test Boards into the real dev database, which
+// is exactly what happened before this was isolated. `playwright.config.ts`
+// always starts its own backend/frontend on these dedicated ports,
+// pointed at the dedicated `revotask_e2e` database, regardless of
+// whatever else is running on 3000/5050.
+export const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
+export const API_BASE_URL = process.env.E2E_API_BASE_URL ?? "http://localhost:5055";
+export const E2E_DATABASE_URL =
+  process.env.E2E_DATABASE_URL ?? "postgresql+psycopg2://localhost/revotask_e2e";
 
 export const OWNER_CREDENTIALS: TestUserCredentials = {
   email: process.env.TEST_USER_EMAIL!,

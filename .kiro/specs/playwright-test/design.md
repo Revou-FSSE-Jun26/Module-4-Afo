@@ -46,25 +46,46 @@ e2e/
 
 One spec file per Journey Requirement (2-17), named `reqNN-<slug>`, so a failing file maps straight back to the Requirement it covers — the traceability this spec's Introduction promises stays mechanical, not just documented. Requirement 1 (AUTH) and Requirement 18 (Test Execution and Isolation) have no file of their own: 1 is the `fixtures/auth.ts` Journey Fixture every other file imports, and 18 is enforced by `playwright.config.ts` and the conventions below rather than asserted by a test. (There is no `req17-due-date-reminder.spec.ts`: Due Date Reminder was dropped from requirements.md V7 as unimplemented in both the backend and frontend.)
 
-### Running processes
+### Running processes, on dedicated ports and a dedicated database
 
-Three processes must be up for any test to run: the backend (Flask, `:5050`) and the frontend (Next.js, `:3000`), both already configured to talk to each other via `CORS_ORIGINS`/`NEXT_PUBLIC_API_BASE_URL`, plus the test database they share. `playwright.config.ts`'s `webServer` option starts both automatically when they are not already running (`reuseExistingServer: true`), so a lone `npx playwright test` works locally without manual steps, while CI can still start them itself ahead of time and let Playwright detect and reuse them:
+Three processes must be up for any test to run: the backend (Flask) and the frontend (Next.js), both talking to each other via `CORS_ORIGINS`/`NEXT_PUBLIC_API_BASE_URL`, plus the database they share. **Both run on their own dedicated ports — `:5055` and `:3100`, never the project's normal dev ports `:5050`/`:3000` — against a dedicated `revotask_e2e` database, never `revotask_dev`.**
+
+This was not the original design and was corrected after an early real run: with `reuseExistingServer: true` pointed at the *normal* dev ports, Playwright simply reused whatever the developer already had running for their own manual use — meaning every Journey's Test Boards were written straight into `revotask_dev`, the developer's real working database, which is exactly what happened and had to be cleaned up (67 Boards deleted) once noticed. Dedicated ports mean `reuseExistingServer: true` now only ever reuses an instance *this suite itself* started on a prior run, never the developer's own session, regardless of what's running on the normal ports:
 
 ```ts
 webServer: [
-  { command: ".venv/bin/flask run -p 5050", cwd: "..", url: "http://localhost:5050/api/openapi.json", reuseExistingServer: true },
-  { command: "npm run dev", cwd: "../frontend", url: "http://localhost:3000", reuseExistingServer: true },
+  {
+    command: `.venv/bin/flask run -p ${API_PORT}`, // 5055, derived from API_BASE_URL
+    cwd: "..",
+    url: `${API_BASE_URL}/api/openapi.json`,
+    reuseExistingServer: true,
+    env: { DATABASE_URL: E2E_DATABASE_URL, CORS_ORIGINS: BASE_URL },
+  },
+  {
+    command: `npm run dev -- -p ${FRONTEND_PORT}`, // 3100, derived from BASE_URL
+    cwd: "../frontend",
+    url: BASE_URL,
+    reuseExistingServer: true,
+    env: { NEXT_PUBLIC_API_BASE_URL: API_BASE_URL, E2E_DIST_DIR: "1" },
+  },
 ],
 ```
 
+Two things this isolation needed beyond just picking different ports/env values, both discovered by actually running it:
+- **CORS**: the backend's `CORS_ORIGINS` (from `.env`) only lists the normal dev frontend's origin (`http://localhost:3000`); the `env` override above adds the e2e frontend's own origin, or its `fetch` calls are blocked by the browser's CORS preflight check.
+- **Next.js's dev-server lock**: `next dev` refuses to start a second instance from the same `.next` build directory even on a different port ("Another next dev server is already running"). `frontend/next.config.ts` reads `E2E_DIST_DIR` and uses a separate `.next-e2e` directory when it's set, so the e2e frontend can start alongside a developer's own already-running `next dev` instead of requiring them to stop it.
+
 There is no dedicated `/api/health` route; `GET /api/openapi.json` (`app/blueprints/docs/routes.py`) is used instead — it's public (no token required, per that blueprint's own doc comment) and cheap, so it doubles as a liveness check without needing a new backend route.
+
+`revotask_e2e` is created and migrated the same way `revotask_dev`/`revotask_test` are (`flask db upgrade` with `DATABASE_URL` pointed at it), and needs the same three Test Users registered in it as `revotask_dev` does (see `.env.test`'s own header comment) — it is a separate database, not merely a separate schema, so none of that setup is shared with either of the other two.
 
 ### Configuration and environment variables
 
 | Variable | Source | Default | Used by |
 |---|---|---|---|
-| `E2E_BASE_URL` | env | `http://localhost:3000` | `playwright.config.ts`'s `use.baseURL` |
-| `E2E_API_BASE_URL` | env | `http://localhost:5050` | `fixtures/apiSetup.ts`'s `APIRequestContext` |
+| `E2E_BASE_URL` | env | `http://localhost:3100` | `playwright.config.ts`'s `use.baseURL`; also the frontend's dedicated port and `CORS_ORIGINS` value |
+| `E2E_API_BASE_URL` | env | `http://localhost:5055` | `fixtures/apiSetup.ts`'s `APIRequestContext`; also the backend's dedicated port |
+| `E2E_DATABASE_URL` | env | `postgresql+psycopg2://localhost/revotask_e2e` | the backend `webServer` entry's `DATABASE_URL` override |
 | `TEST_USER_EMAIL` / `TEST_USER_PASSWORD` | `.env.test` | — | `fixtures/env.ts` (Owner Test User) |
 | `TEST_MEMBER_EMAIL` / `TEST_MEMBER_PASSWORD` | `.env.test` | — | `fixtures/env.ts` (Member Test User) |
 | `TEST_VIEWER_EMAIL` / `TEST_VIEWER_PASSWORD` | `.env.test` | — | `fixtures/env.ts` (Viewer Test User) |
