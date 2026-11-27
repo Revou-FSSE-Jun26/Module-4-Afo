@@ -28,7 +28,7 @@ This document defines the requirements for the frontend web client of a Trello-l
 - **Notification**: A backend-persisted record of an event relevant to the current User (a Comment on a Card they're involved with, a Card assigned to them, a Board invitation, or a Card of theirs becoming due or Stale), distinct from a Toast: a Notification persists across page loads and sessions until the User marks it read, while a Toast is transient and tied to the action that triggered it.
 - **Notification Bell**: The persistent top-bar icon that opens the Notification Panel and shows the current unread Notification count.
 - **Notification Panel**: The list of the current User's Notifications opened from the Notification Bell.
-- **Board Navigation Sidebar**: The persistent left-hand panel, rendered on every `/boards/*` page, listing every Board the authenticated User has a membership on and highlighting the Board currently being viewed, if any.
+- **Board Navigation Sidebar**: The persistent left-hand panel, rendered on every protected page (every `/boards/*` page, plus `/profile` and `/my-tasks`, as part of the shared app shell those pages all render), listing every Board the authenticated User has a membership on and highlighting the Board currently being viewed, if any.
 - **Search Bar**: The persistent control in the top bar, rendered on every `/boards/*` page, that lets the User submit a text query searched across their own Boards, Columns, Cards, and Comments.
 - **Search Result**: One matched Board, Column, Card, or Comment returned for a Search Bar query, together with the location — its Board and, where applicable, Column and Card — in which the match was found.
 - **Filter Bar**: The control on a Board page that lets the User select one or more options within each of three independent categories — Member, Due Date, and Label — to narrow which Cards are rendered within their existing Columns.
@@ -315,7 +315,7 @@ This document defines the requirements for the frontend web client of a Trello-l
 
 #### Acceptance Criteria
 
-1. THE frontend SHALL render the Board Navigation Sidebar on every `/boards/*` page, listing every Board the authenticated User has a membership on as a navigable entry showing the Board's name.
+1. THE frontend SHALL render the Board Navigation Sidebar on every protected page — every `/boards/*` page, `/profile` (Requirement 26), and `/my-tasks` (Requirement 27) — listing every Board the authenticated User has a membership on as a navigable entry showing the Board's name.
 2. WHEN a User is viewing a Board page, THE frontend SHALL visually highlight that Board's entry in the Board Navigation Sidebar.
 3. WHEN a User selects a Board entry in the Board Navigation Sidebar, THE frontend SHALL navigate to that Board's page.
 4. WHILE the Board list request backing the Board Navigation Sidebar is in flight, THE frontend SHALL render a loading state in the Sidebar; IF that request fails, THEN THE frontend SHALL render an error state with a control to retry the request, in place of the Sidebar's list.

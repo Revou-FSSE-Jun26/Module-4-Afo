@@ -334,3 +334,20 @@
 - Affected design: none (already added in V20-V21).
 - Affected implementation: `context/AuthContext.tsx`, `hooks/useAuth.ts`, `hooks/useProfileForm.ts` (new), `components/account/ProfileForm.tsx` (new), `app/profile/page.tsx` (new), `components/shared/UserMenu.tsx` usage in `app/boards/layout.tsx`, `types/myTasks.ts` (new), `hooks/useMyTasks.ts` (new), `components/my-tasks/MyTasksList.tsx` (new), `app/my-tasks/page.tsx` (new), `components/shared/BoardSidebar.tsx`, `components/shared/BaseBadge.tsx` (new), `components/card-detail/CardDetailView.tsx`.
 - Affected tasks: Tasks 2.43, 2.45, 2.46, 2.48, 2.49 marked complete, each with a resolution note; Tasks 2.44, 2.47 remain unchecked (optional, no test runner).
+
+## V23 - 2026-11-27
+### Changes
+- Widened Requirement 22.1 (Board Navigation Sidebar) and its Glossary definition: the Sidebar now renders on every protected page — every `/boards/*` page, plus `/profile` and `/my-tasks` — not only `/boards/*`.
+- Extracted `app/boards/layout.tsx`'s header/Sidebar/route-guard/providers (`BoardSummaryProvider`/`SearchProvider`/`NotificationProvider`) into a new shared `components/shared/AppShell.tsx`; `app/boards/layout.tsx` is now a thin wrapper around it. `app/profile/page.tsx` and `app/my-tasks/page.tsx` now call `AppShell` directly (wrapping their own content as `children`) instead of rendering their own minimal header + bare `useAuthGuard()` call + a "Back to Boards" link, since Next.js's file-based layout nesting has no way to share `app/boards/layout.tsx` with routes outside `app/boards/`.
+- `hooks/useMyTasks.ts`'s `fetchMyTasks` now skips its `GET /api/cards/mine` request entirely while `token` is `null`, since `useMyTasks` is called directly inside `MyTasksPage` — one level outside `AppShell`'s own guard, which only gates its `children` prop, not the page component calling it — so without this check an unauthenticated visit (or the brief pre-hydration window) would fire a request `AuthContext`'s global 401 handler would reject anyway.
+- Updated design.md: the "User Profile Page"/"My Tasks Page" sections' prose (no longer claims these routes skip the Sidebar); the "Board Navigation Sidebar" section's component table and two prose paragraphs (now cite `AppShell` instead of `app/boards/layout.tsx` as the Sidebar's/`BoardSummaryProvider`'s mount point); the Project structure tree (new `AppShell.tsx` entry, `app/boards/layout.tsx`'s comment updated).
+- Added dated follow-up notes to Tasks 2.25, 2.43, and 2.46 in tasks.md, per the same pattern used for the Sidebar's three earlier restyle follow-ups.
+
+### Reason
+- Per direct user feedback on a screenshot of `/my-tasks` (`localhost:3000/my-tasks`) showing only the page's own bare "Back to boards" link and content, with no header, search bar, notification bell, account menu, or Board Navigation Sidebar — breaking the navigation continuity every `/boards/*` page has. The user asked for the header and Sidebar to also appear on this page; the same reasoning extends to `/profile`, which had the identical gap.
+
+### Impact
+- Affected requirements: Requirement 22.1 (wording widened, no new behavior beyond what it now additionally requires on `/profile`/`/my-tasks`); "Board Navigation Sidebar" Glossary term (wording widened).
+- Affected design: "User Profile Page"/"My Tasks Page" sections (prose corrected); "Board Navigation Sidebar" section (component table, two prose paragraphs); Project structure tree.
+- Affected implementation: `components/shared/AppShell.tsx` (new), `app/boards/layout.tsx`, `app/profile/page.tsx`, `app/my-tasks/page.tsx`, `hooks/useMyTasks.ts`. `npx tsc --noEmit`, `npx eslint .`, and `npx next build` all pass clean; `/boards`, `/boards/[boardId]`, `/profile`, `/my-tasks` all confirmed in the build's route list. **Not verified by driving an actual browser** — the user's own screenshot was the only browser-rendered evidence available this round; no browser-automation tool was available in this session to confirm the fix visually.
+- Affected tasks: dated follow-up notes added to Tasks 2.25, 2.43, 2.46.

@@ -55,6 +55,13 @@ export function useMyTasks(): UseMyTasksResult {
   const [error, setError] = useState<ApiError | null>(null);
 
   const fetchMyTasks = useCallback(async () => {
+    // `MyTasksPage` calls this hook directly (not gated by a layout the
+    // way `/boards/*` pages are), so it can render once before
+    // `AppShell`'s own guard has confirmed a Session. Skip the request
+    // entirely without a token rather than sending one AuthContext would
+    // reject anyway and triggering its global 401 handler redundantly.
+    if (!token) return;
+
     setIsLoading(true);
     setError(null);
     try {
