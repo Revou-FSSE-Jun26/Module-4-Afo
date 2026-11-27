@@ -7,17 +7,19 @@ assigned to them. The backend is a Flask REST API; the frontend is a Next.js
 application that consumes it. The project was built end-to-end through a
 spec-driven, AI-assisted workflow using [Kiro](https://kiro.dev).
 
-> **Deployment status:** the Flask API and Next.js frontend are not yet
-> deployed to a public URL. Everything below currently runs locally. The
-> "Live deployment" section will be filled in with the production URLs,
-> Postman verification, and screenshots once deployment is done.
-
 ## Live deployment
 
-| Service | URL | Status |
+| Service | URL | Notes |
 |---|---|---|
-| Flask API | _pending_ | Not yet deployed (target: Railway) |
-| Next.js app | _pending_ | Not yet deployed (target: Vercel) |
+| Flask API | [module-4-afo.vercel.app](https://module-4-afo.vercel.app) | Deployed on Vercel (Python/Flask runtime), Singapore region |
+| Next.js app | [module-4-afo-r191.vercel.app](https://module-4-afo-r191.vercel.app) | Deployed on Vercel |
+| Database | Supabase (PostgreSQL) | Singapore region, migrated via `flask db upgrade` |
+
+Quick liveness check:
+```bash
+curl https://module-4-afo.vercel.app/api/health
+# {"data":{"status":"ok"}}
+```
 
 ## AI workflow summary
 
@@ -52,7 +54,7 @@ around Kiro and the Kiro CLI rather than ad-hoc prompting:
    or editing the generated code directly, and the spec's `CHANGELOG.md` was
    updated whenever the fix changed a requirement, design decision, or task.
 5. **Testing and documentation via Kiro CLI.** The Playwright E2E suite has
-   its own spec (`.kiro/specs/playwright-test/`) covering 18 user journeys;
+   its own spec (`.kiro/specs/playwright-test/`) covering 16 user journeys;
    Kiro CLI was used to generate the initial test scaffolding per journey,
    which was then refined to remove flaky patterns (notably: no
    `waitForTimeout` anywhere in the suite, relying on Playwright's built-in
@@ -77,10 +79,11 @@ around Kiro and the Kiro CLI rather than ad-hoc prompting:
 - User profile management and a "My Tasks" view of cards assigned to the
   current user
 - Per-board analytics endpoint
-- A Playwright E2E suite covering 18 journeys across auth, boards, columns,
+- A Playwright E2E suite covering 16 journeys across auth, boards, columns,
   cards (including drag-and-drop position persistence), labels, comments,
   attachments, membership, search, notifications, and profile/my-tasks —
-  with zero `waitForTimeout` calls
+  with zero `waitForTimeout` calls, all passing against the live production
+  deployment
 
 ## Technologies used
 
@@ -89,7 +92,11 @@ around Kiro and the Kiro CLI rather than ad-hoc prompting:
 
 **Backend:** Flask, SQLAlchemy, Flask-Migrate, PyJWT (JWT issuing/verification),
 Marshmallow (serialization/validation), apispec (OpenAPI generation),
-PostgreSQL, psycopg2, python-dotenv, pytest + Hypothesis (property-based tests)
+PostgreSQL (hosted on Supabase), psycopg2, python-dotenv, pytest + Hypothesis
+(property-based tests)
+
+**Deployment:** Vercel (both the Flask API and the Next.js frontend, as two
+separate projects from this same repo), Supabase (managed PostgreSQL)
 
 **AI tooling:** Kiro (spec and steering document generation), Kiro CLI
 (test and documentation generation/refinement)
@@ -98,7 +105,9 @@ PostgreSQL, psycopg2, python-dotenv, pytest + Hypothesis (property-based tests)
 > does not currently use `react-hot-toast` or Gunicorn — see
 > [`app/extensions.py`](app/extensions.py) and
 > [`frontend/components/shared/BaseToast.tsx`](frontend/components/shared/BaseToast.tsx)
-> for the actual implementations in place of those.
+> for the actual implementations in place of those. `Procfile` and the
+> `gunicorn` dependency are leftovers from an earlier Railway deployment
+> attempt and are unused by the current Vercel deployment.
 
 ## How to run the project locally
 
@@ -131,21 +140,13 @@ in `.env` to match whatever port the frontend runs on).
 cd frontend
 npm install
 
-cp .env.example .env.local   # see note below
+cp .env.example .env.local
 # edit .env.local: set NEXT_PUBLIC_API_BASE_URL to the Flask API URL above
 
 npm run dev
 ```
 
 The app runs on `http://localhost:3000` by default.
-
-> **Known gap:** `frontend/.env.example` does not exist in this repository
-> yet, and `frontend/.gitignore` currently ignores all `.env*` files without
-> an exception for it. Until that's added, create `frontend/.env.local`
-> directly with:
-> ```
-> NEXT_PUBLIC_API_BASE_URL=http://localhost:5000
-> ```
 
 ## How to run the test suite
 
@@ -163,18 +164,22 @@ cd e2e
 npm install
 npx playwright install
 
-# point at whichever stack you're testing (defaults to localhost if unset)
+# Against local dev servers (default if these are unset):
 export E2E_BASE_URL=http://localhost:3100
 export E2E_API_BASE_URL=http://localhost:5055
+
+# Or against the live production deployment (playwright.config.ts detects
+# a non-localhost E2E_BASE_URL and skips starting local dev servers):
+export E2E_BASE_URL=https://module-4-afo-r191.vercel.app
+export E2E_API_BASE_URL=https://module-4-afo.vercel.app
 
 npx playwright test
 npx playwright show-report
 ```
 
-> **Known gap:** the E2E suite currently runs against locally-started
-> instances (`E2E_BASE_URL` / `E2E_API_BASE_URL` default to `localhost`).
-> It has not yet been run against a deployed production URL — that will
-> happen once the Flask API and Next.js app are deployed.
+All 16 journeys currently pass against the live production URLs above; the
+generated report is committed at [`e2e/playwright-report/`](e2e/playwright-report/)
+(open `index.html` directly, or `npx playwright show-report e2e/playwright-report`).
 
 > **Known gap:** there is no frontend unit test setup (React Testing
 > Library) in `frontend/package.json` yet — `npm test` is not currently a
@@ -182,8 +187,7 @@ npx playwright show-report
 
 ## Screenshots
 
-_Pending deployment._ This section will include a Postman screenshot
-confirming all Blueprints are reachable on the public API URL, a browser
-screenshot of each major page, a drag-and-drop screenshot, a notification
-bell screenshot, and the Playwright HTML report screenshot, once the app is
-deployed.
+_Pending._ This section will include a Postman screenshot confirming all
+Blueprints are reachable on the public API URL, a browser screenshot of
+each major page, a drag-and-drop screenshot, a notification bell
+screenshot, and the Playwright HTML report screenshot.
