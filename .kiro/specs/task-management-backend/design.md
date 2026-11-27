@@ -32,8 +32,8 @@ Following `backend.md` Section 1, each feature is an independent Blueprint under
 ```text
 app/
   blueprints/
-    users/          # Requirements 1, 2 — registration, login (Auth_Service)
-      routes.py
+    users/          # Requirements 1, 2, 15, 21 — registration, login, password change, profile (Auth_Service)
+      routes.py     # users_bp (/api/auth) + profile_bp (/api/users)
       service.py
       schema.py
     boards/         # Requirement 3 (Board_Service)
@@ -48,8 +48,8 @@ app/
       routes.py
       service.py
       schema.py
-    cards/           # Requirements 7, 8, 13 (Card_Service)
-      routes.py
+    cards/           # Requirements 7, 8, 13, 16, 19, 22 (Card_Service)
+      routes.py      # cards_bp (/api/boards) + my_cards_bp (/api/cards)
       service.py
       schema.py
     labels/          # Requirement 9 (Label_Service)
@@ -133,15 +133,21 @@ def require_role(user, board_id, minimum_role) -> BoardMembership:
 
 Every mutating service method loads the target resource first (raising a not-found exception if it, or its stated parent/board in the path, doesn't match — Requirement 12.2), then calls `require_role` with the operation's minimum role, and only then executes the mutation. This ordering — not-found before authorization — is Requirement 12.2's explicit rule and is enforced by always resolving the resource row before calling `require_role`.
 
-### `users` blueprint — Auth_Service (Requirements 1, 2, 15)
+### `users` blueprint — Auth_Service (Requirements 1, 2, 15, 21)
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | POST | `/api/auth/register` | public | Create a User (R1) |
 | POST | `/api/auth/login` | public | Issue a token (R2) |
 | PATCH | `/api/auth/password` | token | Change the authenticated User's password (R15) |
+| GET | `/api/users/me` | token | Return the authenticated User's own profile (R21.1) |
+| PATCH | `/api/users/me` | token | Update the authenticated User's name and email (R21.2) |
 
 Service responsibilities: hash passwords (never persist or return plaintext), enforce case-insensitive email uniqueness, issue and validate a JWT with a 24-hour expiry, and return a uniform authentication error for both "unknown email" and "wrong password" (R2.4). `change_password` verifies `current_password` against the authenticated User's stored hash (raising `IncorrectPasswordException` — same `AUTHENTICATION_FAILED` code as a failed login, distinct message — on mismatch, R15.2) before hashing and persisting `new_password` (R15.1, R15.5); `g.current_user` (set by `@token_required`) identifies which User's password changes, so the request body carries no user id.
+
+**Profile (R21).** `get_profile(user)` is a pass-through (`g.current_user` already is the full `User` row; the route dumps it with the existing `UserResponseSchema`, R21.1). `update_profile(user, data)` applies `data["name"]` and `data["email"]` directly — both required, a full-replace update, the same convention Board rename (R3.5) and Label rename (R9.11) already use rather than a partial patch — re-checking case-insensitive email uniqueness against every other User before committing (`User.email != user.email` guard plus the query, so re-submitting the User's own current email is never a conflict), and raising `EmailAlreadyRegisteredException` on a match (R21.3); it never reads or writes `password_hash` (R21.5).
+
+`GET`/`PATCH /api/users/me` are served by a second `Blueprint` object (`profile_bp`), defined alongside `users_bp` in `app/blueprints/users/routes.py` and registered at `url_prefix="/api/users"` — distinct from `users_bp`'s own `/api/auth` prefix, since one `Blueprint` registration has exactly one prefix and the two route groups need different ones. This still keeps the feature in a single `app/blueprints/users/` directory (`get_profile`/`update_profile` live in the existing `service.py`, next to `register_user`/`login_user`/`change_password`, since all five operate on the same `User` model and `Auth_Service` concept) — this app's existing convention already shows blueprint-to-URL-prefix mapping is many-to-one, not 1:1 (`notifications_bp`/`search_bp` share `/api`; `boards_bp`, `memberships_bp`, `columns_bp`, `cards_bp`, `labels_bp`, `comments_bp`, `attachments_bp`, and `analytics_bp` all share `/api/boards` despite being seven separate blueprint modules), so a second `Blueprint` object inside one feature directory is the same pattern applied in the other direction.
 
 **Authentication token format.** Per `backend.md` Section 4, the token returned by `POST /api/auth/login` is a JWT (RFC 7519), signed with HS256 using the app's `SECRET_KEY`. Its payload carries the registered `sub` claim (the authenticated User's id, as a string) and the registered `iat`/`exp` claims, with `exp` set to 24 hours (`TOKEN_MAX_AGE_SECONDS = 86400`) after `iat` (R2.2). `app/extensions.py`'s `generate_token`/`verify_token` wrap `jwt.encode`/`jwt.decode`; `verify_token` lets PyJWT's own `exp` check reject an expired token inside `decode()`, catching `jwt.PyJWTError` (the base class covering an invalid signature, malformed token, or expired `exp`) and raising `AuthenticationRequiredException` uniformly for all three cases (R2.6). The token is opaque to the route layer beyond its `sub` claim: `token_required` decodes it, loads the matching `User` by id, and rejects the request if no such `User` exists, before `g.current_user` is set.
 
@@ -237,18 +243,30 @@ if "assignee_id" in data:
 
 `membership_service.remove_member` (R4.8) is extended to also clear `assignee_id` on every Card on that Board currently assigned to the removed User, inside the same transaction as the membership deletion, so a removed member is never left as the dangling Assignee of a Card they can no longer see (R16.6). A Card's `assignee_id` is a single nullable column, never a list, so "replace rather than add" (R16.7) falls out of a plain column assignment with no further logic needed.
 
+### My Tasks Listing (Requirement 22)
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| GET | `/api/cards/mine` | token | List every Card, across every Board, assigned to the requesting User (R22) |
+
+Cards are otherwise always addressed through their owning Board/Column path (`/api/boards/<board_id>/columns/<column_id>/cards/...`); "my assigned Cards across every Board" has no single Board/Column to nest under, so this is a cross-Board query served by a second `Blueprint` object (`my_cards_bp`), defined alongside the existing `cards_bp` in `app/blueprints/cards/routes.py` and registered at `url_prefix="/api/cards"` — distinct from `cards_bp`'s own `/api/boards` prefix, the same one-feature-directory-two-Blueprint-objects pattern `profile_bp` (R21) already uses inside `users/`.
+
+`card_service.list_my_cards(user)` queries `Card` joined through `Column` to `Board`, filtered to `Card.assignee_id == user.id`, ordered by `due_date` ascending with nulls last (R22.3) — no separate BoardMembership check is needed, since R16.6 already guarantees a Card's Assignee is always a current member of its Board (a removed membership clears `assignee_id` in the same transaction), so a stale "member of a Board I've been removed from" case cannot occur here. A new `MyTaskCardSchema` extends the existing `CardSummarySchema` (R3.10) with `board_id` and `board_name`, dumped as a plain array (not the `items`/`pagination` envelope — R22 defines no pagination, and this list is bounded by how many Cards one User can realistically be assigned, unlike Notifications' unbounded growth that motivated R17.12's pagination).
+
 ### Notifications (Requirement 17)
 
 A new `notifications` blueprint (Notification_Service) is added, following the same routing/service/schema structure as every other blueprint:
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| GET | `/api/notifications` | token | List the requesting User's own Notifications, newest first (R17.7) |
+| GET | `/api/notifications` | token | List the requesting User's own Notifications, newest first, paginated via `page`/`per_page` query parameters (R17.7, R17.12, R17.13) |
 | GET | `/api/notifications/unread-count` | token | Return `{"unread_count": N}` for the requesting User (R17.8) |
 | PATCH | `/api/notifications/<notification_id>/read` | token | Mark one of the requesting User's own Notifications read (R17.9, R17.10) |
 | PATCH | `/api/notifications/read-all` | token | Mark all of the requesting User's own Notifications read (R17.9) |
 
 Every one of these four routes scopes its query to `Notification.user_id == current_user.id` directly — there is no separate "ownership" check to bypass, since a Notification belonging to another User is simply never matched by the query. `PATCH .../<notification_id>/read` on an id that exists but belongs to someone else therefore raises `NotificationNotFoundException` (404) for the same reason a mismatched Column/Card id does elsewhere in this API (R17.10), rather than a 403.
+
+**Pagination (R17.12, R17.13, added this round).** `GET /api/notifications` is this app's first endpoint to actually implement the `items`/`pagination` envelope shape `backend.md` Section 3 already documents generically — every other collection endpoint (`GET /api/boards`, a Board's nested Columns/Cards, a Card's Comments) returns a plain array because the design never needed to paginate a genuinely large, unbounded-growth list before Notifications. A new `NotificationListQuerySchema` validates `page` (optional, positive integer, default `1`) and `per_page` (optional, positive integer, default `20`, max `100`) from `request.args` (`backend.md` Section 2's "validate query parameters... whenever they affect application behavior" rule), raising `ValidationError` on anything else (R17.13). `list_notifications(user, page, per_page)` replaces its previous no-argument signature: it runs one `COUNT` query and one `OFFSET`/`LIMIT` query (both still filtered to `Notification.user_id == user.id` and ordered newest-first, R17.7) and returns `(items, total)`; the route computes `total_pages = ceil(total / per_page)` (`0` when `total` is `0`) and dumps `{"items": NotificationResponseSchema(many=True).dump(items), "pagination": {"page": page, "per_page": per_page, "total": total, "total_pages": total_pages}}` as `data` (R17.12). `GET /api/notifications/unread-count` is unaffected — it already returns a single scalar, not a list, so `backend.md`'s "pagination is for genuine top-level collection endpoints" rule was never relevant to it.
 
 **Event-driven generation.** Four of Requirement 17's five triggers are side effects of an existing write, added to the same transaction as that write — so a Notification is never created for a write that is later rolled back — rather than a separate blueprint/endpoint:
 
@@ -359,10 +377,10 @@ The Done_Column mutation is a board-level singleton resource (`/done-column`, no
 
 ```python
 def set_done_column(board_id, column_id, current_user):
-    require_role(current_user, board_id, "member")
     column = Column.query.filter_by(id=column_id, board_id=board_id).first()
     if column is None:
         raise ColumnNotFoundException()
+    require_role(current_user, board_id, "member")
     Column.query.filter(Column.board_id == board_id, Column.id != column_id).update(
         {"is_done_column": False}
     )
@@ -1033,7 +1051,7 @@ All services raise typed exceptions from `app/exceptions.py`; a single global Fl
 
 | Exception | HTTP | `code` | Raised when |
 |---|---|---|---|
-| `ValidationError` (Marshmallow / service-layer cross-field check) | 400 | `VALIDATION_ERROR` | Any schema `.load()` failure (R1.3, R2.3, R3.9, R4.5, R5.6, R6.5, R7.2, R8.5, R9.2, R9.12, R10.5, R11.6, R18.7); also raised by `card_service.update_card` (not Marshmallow) when `reminder_lead_time_days` is set outside 1-90 (R19.3) or set while the Card's resulting `due_date` is null (R19.2) |
+| `ValidationError` (Marshmallow / service-layer cross-field check) | 400 | `VALIDATION_ERROR` | Any schema `.load()` failure (R1.3, R2.3, R3.9, R4.5, R5.6, R6.5, R7.2, R8.5, R9.2, R9.12, R10.5, R11.6, R17.13, R18.7, R21.4); also raised by `card_service.update_card` (not Marshmallow) when `reminder_lead_time_days` is set outside 1-90 (R19.3) or set while the Card's resulting `due_date` is null (R19.2) |
 | `CrossBoardReferenceException` | 400 | `CROSS_BOARD_REFERENCE` | Move targets a Column on a different Board (R8.3); Label/Card on different Boards (R9.5) |
 | `AuthenticationFailedException` | 401 | `AUTHENTICATION_FAILED` | Login with unknown email or wrong password (R2.4) |
 | `IncorrectPasswordException` | 401 | `AUTHENTICATION_FAILED` | Password change's `current_password` doesn't match the authenticated User's stored hash (R15.2) |
@@ -1053,7 +1071,7 @@ All services raise typed exceptions from `app/exceptions.py`; a single global Fl
 | `LabelAssignmentNotFoundException` | 404 | `LABEL_ASSIGNMENT_NOT_FOUND` | Removing a non-existent Card-Label association (R9.7) |
 | `CommentNotFoundException` | 404 | `COMMENT_NOT_FOUND` | Comment id missing or not on the path's Card (R10.7) |
 | `AttachmentNotFoundException` | 404 | `ATTACHMENT_NOT_FOUND` | Attachment id missing or not on the path's Card (R11.5) |
-| `EmailAlreadyRegisteredException` | 409 | `CONFLICT` | Case-insensitive duplicate email at registration (R1.2) |
+| `EmailAlreadyRegisteredException` | 409 | `CONFLICT` | Case-insensitive duplicate email at registration (R1.2) or profile update (R21.3) |
 | `MembershipAlreadyExistsException` | 409 | `CONFLICT` | Invited email already a member of the Board (R4.2) |
 | `SoleOwnerConflictException` | 409 | `CONFLICT` | Role-change/removal would leave zero owners (R4.9) |
 | `StalePositionException` | 409 | `STALE_POSITION` | `version` mismatch on Column reorder or Card move (R6.3, R8.6) |
@@ -1100,6 +1118,7 @@ Requirements 2.2 (fixed 24h token boundary), 2.5 (static route-to-auth wiring), 
 
 - Properties 32-37 above are implemented the same way as Properties 1-31: Hypothesis-driven, against the service layer directly.
 - Unit test: `flask scan-notifications` run twice within the same mocked "today" against the same due/Stale Card creates exactly one `card_due_soon` and one `card_stale` Notification in total, not two of each (R17.4, R17.5 boundary case for Property 37).
+- Unit tests (R17.12, R17.13, added this round, no new Property — a straightforward offset/limit boundary, the same category as the token-expiry and transaction-atomicity cases the design's "Why some criteria are not property tests" section already excludes): a User with 25 Notifications requesting `page=2&per_page=20` gets the remaining 5 items and `{"page": 2, "per_page": 20, "total": 25, "total_pages": 2}`; omitting both query parameters defaults to `page=1&per_page=20`; `page=0`, a non-integer `per_page`, and `per_page=101` each return 400.
 
 ### Testing additions for Requirement 19
 
@@ -1114,3 +1133,11 @@ Requirements 2.2 (fixed 24h token boundary), 2.5 (static route-to-auth wiring), 
 - Properties 40-41 are implemented the same way as Properties 1-39: Hypothesis-driven, against `analytics_service` directly, with Property 41's `card_counts_by_column`/`created_by_user`/`updated_by_user`/`comments_by_user` dicts compared against a Python-side ground-truth count computed from the same generated fixture data, not re-derived via a second SQL query.
 - Unit test: a Board with no Done_Column returns a "completed this week" count of 0 rather than an error (R20.3), exercised as a direct example alongside Property 41's generated cases.
 - Unit test: designating a Column as a Board's Done_Column when a different Column already holds it leaves exactly the newly designated Column flagged afterward (R20.8 boundary case for Property 40).
+
+### Testing additions for Requirement 21
+
+No new Correctness Property is added for Requirement 21 — profile view/update is a straightforward CRUD pair over a single row, the same category as Requirement 15 (Password Change), which likewise added only unit tests. Unit tests: `GET /api/users/me` returns the authenticated User's own `id`/`email`/`name` with no `password`/`password_hash` key present (R21.1); `PATCH /api/users/me` with a valid name and email updates both and the response reflects them (R21.2); re-submitting the User's own current email alongside a new name succeeds rather than conflicting with itself (R21.3 self-exclusion case); submitting an email already registered to a different User returns 409 and leaves the row unchanged (R21.3); missing/empty/over-length name and missing/malformed/over-length email each return 400 identifying the field (R21.4); no token returns 401 (R21.6).
+
+### Testing additions for Requirement 22
+
+No new Correctness Property is added — "return the subset of Cards matching a filter, ordered one way" is the same category of straightforward query Requirement 18 (Global Search) already covers with plain integration tests rather than a Hypothesis property. Unit/integration tests: a User assigned Cards on two different Boards gets both, each with its own `board_id`/`board_name` (R22.1, R22.2); a User with no assigned Cards gets `[]` (R22.4); Cards with a `due_date` sort before Cards without one, and among dated Cards the earliest `due_date` sorts first (R22.3); a Card assigned to a different User is never included (R22.1 negative case); no token returns 401 (R22.5).

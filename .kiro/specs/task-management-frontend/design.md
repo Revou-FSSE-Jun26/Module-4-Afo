@@ -46,11 +46,16 @@ frontend/
       page.tsx                    # Board Dashboard (Requirement 4)
       [boardId]/
         page.tsx                  # Board page shell (Requirements 5-11, 15-17)
+    profile/
+      page.tsx                    # User Profile Page (Requirement 26)
+    my-tasks/
+      page.tsx                    # My Tasks Page (Requirement 27)
   components/
     shared/
       BaseButton.tsx
       BaseInput.tsx
       BaseModal.tsx                # dual modal/full-screen per Requirement 17.3
+      BaseBadge.tsx                # Requirement 12.10 (Label chip; replaces an inline duplicate in CardDetailView)
       BaseToast.tsx
       ConfirmDialog.tsx            # Requirements 5.3, 6.5, 7.3, 9.4, 11.2, 12.4
       LoadingState.tsx             # Requirement 18.1
@@ -63,6 +68,11 @@ frontend/
     auth/
       LoginForm.tsx
       RegisterForm.tsx
+    account/
+      ChangePasswordForm.tsx       # Requirement 19 (pre-existing; not previously listed in this tree)
+      ProfileForm.tsx              # Requirement 26
+    my-tasks/
+      MyTasksList.tsx              # Requirement 27
     board-dashboard/
       BoardList.tsx
       CreateBoardForm.tsx
@@ -114,8 +124,10 @@ frontend/
     useBoardSidebar.ts              # BoardSidebar (Requirement 22)
     useGlobalSearch.ts              # SearchProvider (Requirement 23)
     useBoardFilters.ts               # BoardFilterBar (Requirement 24)
+    useProfileForm.ts                # ProfileForm (Requirement 26)
+    useMyTasks.ts                     # MyTasksList (Requirement 27)
   context/
-    AuthContext.tsx                # Requirement 2, 3
+    AuthContext.tsx                # Requirement 2, 3, 26 (`updateUser` primitive)
     BoardContext.tsx                # Requirement 5-16 (board-scoped state)
     ToastContext.tsx                # Requirement 18
     NotificationContext.tsx        # Requirement 21 (session-scoped, not board-scoped)
@@ -185,6 +197,8 @@ Every Client feature component owns exactly one feature hook, named for the feat
 | `/register` | `app/(auth)/register/page.tsx` | public; redirects away if already authenticated (R3.3) | none |
 | `/boards` | `app/boards/page.tsx` | protected (R3.2) | `GET /api/boards` |
 | `/boards/[boardId]` | `app/boards/[boardId]/page.tsx` | protected | `GET /api/boards/<id>`, `GET /api/boards/<id>/members`; an optional `?card=<id>` query param (set by Search Result navigation, Requirement 23.4) opens that Card's Detail View once the Board's data has loaded |
+| `/profile` | `app/profile/page.tsx` | protected (R3, R26.7) | `PATCH /api/users/me` on submit only — the form is pre-populated from `AuthContext`, no `GET` on load (Requirement 26.1) |
+| `/my-tasks` | `app/my-tasks/page.tsx` | protected (R3, R27.7) | `GET /api/cards/mine` on load (Requirement 27.1) |
 
 ### API client layer (`utils/apiClient.ts`)
 
@@ -339,6 +353,20 @@ The popover's open/closed state follows the same outside-click/Escape-to-close p
 
 `CardItem` (the Column's own per-Card entry) renders each of `card.label_ids`, resolved against `BoardContext.labels`, as a small colored bar above the title — color only, no name, matching Trello's board-view Label style rather than `CardDetailView`'s full name+color chip (12.10). It needs no fetch or hook of its own: `card.label_ids` and `BoardContext.labels` are both already live state, so a toggle made through `CardLabelPicker` (which mutates the same `BoardContext.columns`) is reflected here on the next render with no extra wiring.
 
+**`BaseBadge` (new shared primitive, added this round).** `CardDetailView`'s name+color Label chip (12.10's full chip, quoted above) currently repeats its own `rounded-full px-2 py-0.5 text-xs font-medium ...` Tailwind classes inline rather than going through a shared component — exactly the kind of one-off reimplementation `frontend.md`'s "Shared components" rule (§7) and its "No one-off reimplementations of shared primitives" rule (Styling Standards #6) flag everywhere else a primitive repeats its own styling per call site (`BaseButton`, `BaseModal`). `components/shared/BaseBadge.tsx` is added as that chip's shared home:
+
+```ts
+export function BaseBadge({ color, children }: { color: LabelColor; children: React.ReactNode }) {
+  return (
+    <span className={`rounded-full px-2 py-0.5 text-xs font-medium text-foreground ${LABEL_COLOR_CLASSES[color]}`}>
+      {children}
+    </span>
+  );
+}
+```
+
+`CardDetailView`'s Label-chip `<span>` is replaced with `<BaseBadge color={label.color as LabelColor}>{label.name}</BaseBadge>`, with no visual change — same classes, same markup shape, now defined once. This is a design/implementation addition only (no requirements.md change): Requirement 12's Glossary entry for Label already specifies "rendered as a colored chip," and `BaseBadge` is simply how that chip is now implemented, the same relationship `BaseButton`/`BaseModal` already have to the requirements that use them. `CardItem`'s and `BoardFilterBar`'s own colored bars/dots are a different shape (a plain color swatch, no text, no padding) and are intentionally left as-is — they are not instances of the same "pill with text" pattern `BaseBadge` standardizes.
+
 ### Account Menu and Password Change (Requirement 19)
 
 | Component/Hook | Backend call | Requirements |
@@ -437,6 +465,8 @@ interface BoardSummaryContextValue {
 `useBoardDashboard` (Requirement 4) is refactored to read `boards`/`isLoading`/`error` from this context instead of issuing its own `GET /api/boards`, so Requirement 4's existing behavior (loading/error/empty states, 4.1-4.4) is unchanged from the User's perspective — only the fetch's owner moves. `BoardHeader`'s rename (`useBoardSettings`, Requirement 5.1) and delete (Requirement 5.4) handlers, and `CreateBoardForm`'s submit handler (`useCreateBoardForm`, Requirement 4.5), each call `BoardSummaryContext`'s `upsertBoard`/`removeBoard` immediately alongside their existing `BoardContext`/Dashboard-list updates, so the Sidebar reflects a create/rename/delete without a page reload or a second fetch (22.7) — the same "one Optimistic Update, two consumers" shape `BoardContext` already uses for Columns/Cards within a single Board.
 
 `BoardSidebar` renders in `app/boards/layout.tsx`, to the left of `<main>`, and reads the active Board's id via `useParams<{ boardId?: string }>()` (present on `/boards/[boardId]`, absent on `/boards`) to apply the highlighted style to the matching entry (22.2); selecting any other entry is a plain `next/link` `<Link href={\`/boards/\${board.id}\`}>` (22.3). Loading/error/empty states reuse `LoadingState`/`ErrorState`/the Dashboard's own empty-state copy (22.4, 22.5), and the Sidebar's own "Create board" row opens `CreateBoardForm` inside a `BaseModal`, the same component Requirement 4.5/4.6 already validates against, rather than a second implementation (22.6).
+
+**My Tasks link (Requirement 27.6, added this round).** `BoardSidebar` renders one more icon+label row, "My Tasks" (`<Link href="/my-tasks">`), above the Board list and below the header — a fixed entry, not sourced from `BoardSummaryContext`, so it needs no loading/error state of its own and is unaffected by `isOpen`'s minimize/expand behavior other than hiding its label the same way a Board row's label hides (22.9's existing mechanism).
 
 Each Board entry (and the "Create board" control) renders as an icon+label row — a fixed `BoardIcon`/`PlusIcon` (local inline SVGs; no icon package is installed) followed by the name — and the minimize toggle is a boxed chevron button (`ChevronIcon`, flips left/right with `isOpen`), per a reference screenshot the user supplied of a generic sidebar with this icon-row and boxed-chevron style. Every Board row uses the same fixed glyph rather than a per-Board initial, matching that reference's one-icon-per-row-type look; the icons are purely decorative (`aria-hidden`), with the Board's name (or "Create board") carrying the row's accessible name as before.
 
@@ -597,6 +627,32 @@ function resolveReminderDays(): number | null {
 
 `handleSubmit` additionally validates `resolveReminderDays()` is not `NaN` (setting `reminderError` and aborting, like `titleError`/`descriptionError`, if it is) before calling `onSave({ ..., reminder_lead_time_days: resolveReminderDays() })` — `CardEditPatch` gains that one field, sent in the same `useBoardDnd.updateCard` call (and its existing optimistic-update/revert path, Property 1) that already carries `title`/`description`/`due_date`, rather than a second request. `CardDetailView` renders the Reminder `<select>` (None/1 day before/2 days before/1 week before/Custom…) plus, only when `reminderOption === "custom"`, the bounded numeric input, both `disabled` whenever `dueDate === ""` (Requirement 25.2) with the explanatory message shown alongside; clearing the Due Date field while editing immediately resets `reminderOption` to `"none"` in the same change handler that clears `dueDate`, so the control visibly disables itself before the User even submits (Requirement 25.8 — the backend's own cascade-clear is still the source of truth for the "no request without a due date" invariant, matching Property 10 below). For the `viewer` Role, `CardDetailView` renders the Card's current Reminder Lead Time as plain read-only text (reusing the same preset-label lookup the `<select>` uses) and never mounts the control (Requirement 25.9).
 
+### User Profile Page (Requirement 26)
+
+| Component/Hook | Backend call | Requirements |
+|---|---|---|
+| `app/profile/page.tsx` + `components/account/ProfileForm.tsx` + `useProfileForm` | `PATCH /api/users/me` | 26.1, 26.2, 26.3, 26.4, 26.5, 26.7 |
+| `UserMenu` (extended with a new item) | none | 26.6 |
+
+`/profile` is a top-level route, not nested under `app/boards/`, since it is not a `/boards/*` page (the Board Navigation Sidebar, Requirement 22, is explicitly scoped to `/boards/*` and does not render here). It is still a Protected Route (Requirement 3): `app/profile/page.tsx` calls the existing `useAuthGuard()` hook (the same one every other protected page uses) to redirect to `/login` when there is no Session (26.7), and renders its own minimal header (a "Back to Boards" link) plus `ProfileForm`, rather than reusing `app/boards/layout.tsx`'s sidebar/top-bar shell. `ProfileForm` is its own component (next to `ChangePasswordForm` in `components/account/`) rather than inline page markup, matching this app's existing page/component split.
+
+`useProfileForm` initializes local `name`/`email` state from `AuthContext`'s `user` on mount (26.1), client-side validates both against the same bounds as `RegisterSchema` (`name` 1-100 chars non-blank, `email` `Length(1, 254)` + a basic email-format check — Property 4), and on submit calls a new `useAuth.updateProfile({ name, email })`, which `PATCH`es `/api/users/me` and, on success, calls a new `AuthContext.updateUser(nextUser)` primitive (see below) and returns `nextUser` for the Toast (26.2). `CONFLICT` (duplicate email) is shown inline on the `email` field using the backend's own message — same inline-error pattern `ChangePasswordForm` already uses for `AUTHENTICATION_FAILED` (26.3); `VALIDATION_ERROR` inline per field via `getErrorFields` (26.4); anything else via `showErrorToast`. No password field is rendered anywhere on this page (26.5) — password changes stay exclusively on `ChangePasswordForm` (Requirement 19).
+
+`UserMenu` gains one more `UserMenuItem` ("Edit Profile", navigating to `/profile`) above the existing "Reset Password" item — anticipated by that component's own design (Requirement 19's design section: "the one initial item... doesn't require the component itself to change when a future item is added") (26.6).
+
+**`AuthContext.updateUser` (new primitive).** `AuthContextValue.login(user, token)` sets both `user` and `token` together and is not reusable here, since a profile update returns an updated User but no new token. A new `updateUser(nextUser: User): void` method sets `user` state and rewrites the persisted `localStorage` session with `nextUser` and the *existing* `token`, leaving the token and its expiry untouched — profile edits never need a new token.
+
+### My Tasks Page (Requirement 27)
+
+| Component/Hook | Backend call | Requirements |
+|---|---|---|
+| `app/my-tasks/page.tsx` + `components/my-tasks/MyTasksList.tsx` + `useMyTasks` | `GET /api/cards/mine` (`task-management-backend` Requirement 22) | 27.1, 27.2, 27.4, 27.5, 27.7 |
+| `BoardSidebar` (extended with a new link) | none | 27.6 |
+
+Like `/profile`, `/my-tasks` is a top-level route, not nested under `app/boards/`. `useMyTasks` fetches `GET /api/cards/mine` once on mount (no polling — this list changes only when a Card is (re)assigned, unlike Notifications) and exposes `{ cardsByBoard, status }`, grouping the flat response array by `board_id` client-side (the backend returns `board_id`/`board_name` per Card, R22.2, rather than a pre-grouped shape, so grouping is a plain `reduce` here rather than a second request) while preserving the backend's own `due_date`-ascending order within each group (27.1). `status` drives the existing `LoadingState`/`ErrorState` shared components (27.2, Requirement 18.1-18.2) exactly like `useBoardDashboard` already does for `/boards`. `MyTasksList` renders one heading per Board (its name) followed by its Cards; each Card entry shows title, due date, and `StalenessBadge` (reusing the same component `CardItem` and `CardDetailView` already use, 27.4), and is a link to `/boards/<board_id>?card=<card_id>` — the identical query-param convention Search Result navigation already established (27.3, Requirement 23.4), so `app/boards/[boardId]/page.tsx` needs no change to support it. An empty `cardsByBoard` renders a single "No tasks assigned to you yet." message instead of zero Board headings (27.5). `/my-tasks` is a Protected Route (Requirement 3) via the same `useAuthGuard()` pattern `/profile` uses (27.7).
+
+`BoardSidebar` (Requirement 22) gains one more persistent link, "My Tasks" (to `/my-tasks`), above its Board list — the same kind of fixed, always-visible entry point `UserMenu` grew for `/profile` (27.6).
+
 ## State Management
 
 ### `AuthContext`
@@ -730,12 +786,12 @@ Each Column and Card's drag handle carries an `aria-label` describing the item (
 
 | Backend `error.code` | HTTP | UI treatment |
 |---|---|---|
-| `VALIDATION_ERROR` | 400 | Inline field errors from `error.fields`, next to the relevant form field (Requirements 1.4, 4.6, 6.3, 7.5, 9.6, 11.4, 12.4 as applicable); for the Reminder control (Requirement 25.5), client-side validation (`resolveReminderDays()` returning `NaN`) already prevents every case the backend's own R19.2/19.3 validation would reject, so this code is not expected to be reachable from that control in practice |
+| `VALIDATION_ERROR` | 400 | Inline field errors from `error.fields`, next to the relevant form field (Requirements 1.4, 4.6, 6.3, 7.5, 9.6, 11.4, 12.4, 26.4 as applicable); for the Reminder control (Requirement 25.5), client-side validation (`resolveReminderDays()` returning `NaN`) already prevents every case the backend's own R19.2/19.3 validation would reject, so this code is not expected to be reachable from that control in practice |
 | `AUTHENTICATION_FAILED` | 401 | On the login form: single inline message "Incorrect email or password." (Requirement 2.2) — never field-specific. On `ChangePasswordForm` (Requirement 19.5): the backend's own `message` ("Current password is incorrect.") shown inline on the current-password field instead — this call site's only possible cause for the code, so the specific message is used rather than the login form's generic one |
 | `AUTHENTICATION_REQUIRED` | 401 | Global: clear Session, navigate to `/login` (Requirement 2.6, 3) — no Toast, since the User is about to leave the page |
 | `FORBIDDEN` | 403 | Toast: "You don't have permission to do that." (Requirement 16.3) — reachable only if the frontend's own Role check (Requirement 16.1) missed a case |
 | `*_NOT_FOUND` (`BOARD_NOT_FOUND`, `COLUMN_NOT_FOUND`, `CARD_NOT_FOUND`, `LABEL_NOT_FOUND`, `COMMENT_NOT_FOUND`, `ATTACHMENT_NOT_FOUND`, `MEMBERSHIP_NOT_FOUND`, `USER_NOT_FOUND`, `LABEL_ASSIGNMENT_NOT_FOUND`) | 404 | Toast with the resource-specific message (Requirement 18.4); if the missing resource is the current page's own subject (e.g. the open Board was deleted by another member), also navigate away instead of rendering a broken page |
-| `CONFLICT` (`EMAIL_ALREADY_REGISTERED`, `MEMBERSHIP_ALREADY_EXISTS`, `SOLE_OWNER_CONFLICT`) | 409 | `EMAIL_ALREADY_REGISTERED`/`MEMBERSHIP_ALREADY_EXISTS`: inline error on the relevant form (Requirements 1.3, 6.3); `SOLE_OWNER_CONFLICT`: Toast, member list left unchanged (Requirement 6.6) |
+| `CONFLICT` (`EMAIL_ALREADY_REGISTERED`, `MEMBERSHIP_ALREADY_EXISTS`, `SOLE_OWNER_CONFLICT`) | 409 | `EMAIL_ALREADY_REGISTERED`/`MEMBERSHIP_ALREADY_EXISTS`: inline error on the relevant form (Requirements 1.3, 6.3, 26.3); `SOLE_OWNER_CONFLICT`: Toast, member list left unchanged (Requirement 6.6) |
 | `STALE_POSITION` | 409 | Revert the Optimistic Update, Toast: "This item was moved by someone else — refreshing." then re-fetch the Board (Requirements 8.3, 10.3) |
 | `CROSS_BOARD_REFERENCE` | 400 | Toast (this case is prevented client-side by only ever offering same-Board targets, so it signals a stale client state) |
 | `INVALID_ASSIGNEE` | 400 | Revert the Optimistic Update on `AssigneePicker`, Toast describing the failure (Requirement 20.3) — reachable only if the member list shown was stale (e.g. the target was just removed from the Board) |
@@ -778,9 +834,9 @@ For any `(is_stale, days_in_column)` pair returned by the backend, the rendered 
 
 ### Property 4: Client-side validation agrees with the backend schema bounds
 
-For every form field with a client-side validator (registration name/email/password; login email; Board/Column/Card/Label/Comment name/title/body length bounds; Attachment size/filename length), an input accepted by the client validator is also accepted by the corresponding backend Marshmallow field constraint, and an input rejected by the client validator is also rejected server-side — so the two bound sets are identical, not merely overlapping.
+For every form field with a client-side validator (registration name/email/password; login email; Board/Column/Card/Label/Comment name/title/body length bounds; Attachment size/filename length; profile name/email), an input accepted by the client validator is also accepted by the corresponding backend Marshmallow field constraint, and an input rejected by the client validator is also rejected server-side — so the two bound sets are identical, not merely overlapping.
 
-**Validates: Requirements 1.2, 4.6, 7.5, 9.6, 12.4, 13.5, 14.3**
+**Validates: Requirements 1.2, 4.6, 7.5, 9.6, 12.4, 13.5, 14.3, 26.2**
 
 ### Property 5: Polling timer lifecycle
 

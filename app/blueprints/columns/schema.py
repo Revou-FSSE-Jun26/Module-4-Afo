@@ -75,5 +75,6 @@ class ColumnResponseSchema(Schema):
     name = fields.String(dump_only=True)
     position = fields.Decimal(as_string=True, dump_only=True)
     version = fields.Integer(dump_only=True)
+    is_done_column = fields.Boolean(dump_only=True)
     created_at = fields.DateTime(format="iso", dump_only=True)
     updated_at = fields.DateTime(format="iso", dump_only=True)

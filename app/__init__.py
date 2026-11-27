@@ -9,6 +9,7 @@ import os
 from flask import Flask
 from flask_cors import CORS
 
+from app.blueprints.analytics.routes import analytics_bp
 from app.blueprints.attachments.routes import attachments_bp
 from app.blueprints.boards.routes import boards_bp
 from app.blueprints.cards.routes import cards_bp
@@ -45,6 +46,7 @@ def create_app(config_name=None):
     app.register_blueprint(attachments_bp, url_prefix="/api/boards")
     app.register_blueprint(notifications_bp, url_prefix="/api")
     app.register_blueprint(search_bp, url_prefix="/api")
+    app.register_blueprint(analytics_bp, url_prefix="/api/boards")
     app.register_blueprint(docs_bp, url_prefix="/api")
 
     # Import models so they register on db.metadata, which both normal app

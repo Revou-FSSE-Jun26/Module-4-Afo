@@ -25,6 +25,12 @@ class BoardColumn(db.Model):
             "position >= 0", name="ck_columns_position_non_negative"
         ),
         db.Index("idx_columns_board_id_position", "board_id", "position"),
+        db.Index(
+            "uq_columns_board_id_done_column",
+            "board_id",
+            unique=True,
+            postgresql_where=db.text("is_done_column"),
+        ),
     )
 
     id = db.Column(
@@ -40,6 +46,7 @@ class BoardColumn(db.Model):
     name = db.Column(db.String(255), nullable=False)
     position = db.Column(db.Numeric, nullable=False)
     version = db.Column(db.Integer, nullable=False, server_default=text("0"))
+    is_done_column = db.Column(db.Boolean, nullable=False, server_default=text("false"))
     created_by = db.Column(
         UUID(as_uuid=True),
         db.ForeignKey("users.id", ondelete="RESTRICT"),

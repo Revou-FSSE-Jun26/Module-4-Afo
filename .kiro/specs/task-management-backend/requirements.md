@@ -282,6 +282,8 @@ This document defines the requirements for the backend API of a Trello-like task
 9. WHEN a User with an active Session submits a request to mark one of their own Notifications, or all of their own Notifications, as read, THE Notification_Service SHALL update the read state of the targeted Notification(s) accordingly.
 10. IF a request to mark a Notification as read references a Notification that does not exist or does not belong to the requesting User, THEN THE Notification_Service SHALL reject the request with a not-found error.
 11. IF the Board, Card, or Comment a Notification refers to is later deleted, THEN THE Notification_Service SHALL continue to return that Notification with its originally persisted message, rather than removing it or returning an error.
+12. WHEN a User with an active Session requests their Notification list with optional `page` and `per_page` query parameters, THE Notification_Service SHALL return that page of the requesting User's own Notifications, ordered as in Criterion 7, together with pagination metadata (`page`, `per_page`, `total`, `total_pages`), defaulting to `page=1` and `per_page=20` when either parameter is omitted.
+13. IF a request's `page` or `per_page` query parameter is present but is not a positive integer, or if `per_page` exceeds 100, THEN THE Notification_Service SHALL reject the request with a validation error.
 
 ### Requirement 18: Global Search
 
@@ -332,3 +334,28 @@ This document defines the requirements for the backend API of a Trello-like task
 10. IF a User with the `viewer` Role submits a request to set or clear a Board's Done_Column designation, THEN THE Analytics_Service SHALL reject the request with a forbidden error.
 11. IF a request to set a Board's Done_Column designation references a Column identifier that does not belong to the Board specified in the request path, THEN THE Analytics_Service SHALL reject the request with a not-found error.
 12. THE Analytics_Service SHALL compute every value returned by a Board's analytics request synchronously, at the time of the request, by deriving it via SQLAlchemy joins against the Board's existing Columns, Cards, Comments, and BoardMemberships, rather than from a separately maintained or cached aggregate.
+
+### Requirement 21: User Profile Management
+
+**User Story:** As a registered User, I want to view and update my own name and email, so that I can keep my account information accurate without a board owner or administrator having to do it for me.
+
+#### Acceptance Criteria
+
+1. WHEN an authenticated User requests their own profile, THE Auth_Service SHALL return that User's identifier, email, and name, excluding the password and password hash.
+2. WHEN an authenticated User submits a request to update their profile with a name of 1 to 100 characters and an email of 1 to 254 characters in valid email format, THE Auth_Service SHALL update the User's name and email and return the updated User's identifier, email, and name.
+3. IF a profile update request specifies an email that matches, using a case-insensitive comparison, an existing User's email other than the requesting User's own current email, THEN THE Auth_Service SHALL reject the request with a conflict error and SHALL NOT modify the User.
+4. IF a profile update request specifies a missing name, an empty or whitespace-only name, a name longer than 100 characters, a missing email, or an email that does not match a valid email format or exceeds 254 characters, THEN THE Auth_Service SHALL reject the request with a validation error identifying each invalid field, and SHALL NOT modify the User.
+5. THE Auth_Service SHALL NOT change a User's stored password as a result of a profile update request, regardless of any password-related field present in the request body.
+6. THE Auth_Service SHALL require a valid authentication token to view or update a profile, per Requirement 2.5 and 2.6.
+
+### Requirement 22: My Tasks Listing
+
+**User Story:** As a board member, I want to list every Card assigned to me across all my Boards, so that I can see my workload without opening each Board separately.
+
+#### Acceptance Criteria
+
+1. WHEN an authenticated User requests their assigned Cards ("My Tasks"), THE Card_Service SHALL return every Card, across every Board on which the User holds a BoardMembership of any Role, whose Assignee is that User.
+2. THE Card_Service SHALL include, for each returned Card, that Card's Board identifier and Board name together with the same per-Card fields a Board-detail response's nested Card summary already includes (title, due_date, `is_stale`, `days_in_column`, `label_ids`, `comment_count`, `assignee_id`, `version`).
+3. THE Card_Service SHALL order returned Cards by `due_date` ascending, with every Card whose `due_date` is null ordered after every Card that has one.
+4. IF the requesting User has no Cards assigned to them on any Board, THEN THE Card_Service SHALL return an empty list rather than an error.
+5. THE Card_Service SHALL require a valid authentication token to request My Tasks, per Requirement 2.5 and 2.6.

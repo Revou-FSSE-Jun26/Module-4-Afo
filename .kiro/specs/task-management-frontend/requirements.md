@@ -374,3 +374,31 @@ This document defines the requirements for the frontend web client of a Trello-l
 7. IF a Reminder Lead Time update request fails, THEN THE frontend SHALL revert the Reminder control to its last confirmed selection and SHALL display a Toast describing the failure.
 8. WHEN a User clears a Card's due date, THE frontend SHALL reset the Reminder control to "None" and SHALL disable it per Criterion 2, consistent with the backend's own cascade-clear rule, without requiring a separate confirmation.
 9. IF a User with the `viewer` Role opens the Card Detail View, THEN THE frontend SHALL render the Card's current Reminder Lead Time (or nothing, if unset) as read-only text and SHALL NOT render the Reminder control.
+
+### Requirement 26: User Profile Page
+
+**User Story:** As a logged-in user, I want a dedicated page where I can view and update my name and email, so that I can keep my account information accurate without digging through a menu to find it.
+
+#### Acceptance Criteria
+
+1. WHEN an authenticated User navigates to `/profile`, THE frontend SHALL render a form with `name` and `email` fields pre-populated from the Session's current User (`AuthContext`).
+2. WHEN a User submits the profile form with a name of 1-100 characters and an email in valid format, THE frontend SHALL send a profile update request and, on success, SHALL update the Session's User in `AuthContext` with the response and display a confirmation Toast.
+3. IF the profile update request fails because the email is already registered to another user, THEN THE frontend SHALL display that error inline on the email field without navigating away.
+4. IF the profile update request fails validation, THEN THE frontend SHALL display the field-level error(s) inline, per Requirement 18.4.
+5. THE frontend SHALL NOT render a password field on the profile form; password changes remain available only through the existing Account Menu's "Reset Password" control (Requirement 19).
+6. THE frontend SHALL provide a link to `/profile` from the Account Menu (Requirement 19), labeled distinctly from "Reset Password".
+7. IF a User who is not authenticated navigates to `/profile`, THEN THE frontend SHALL treat it as a Protected Route (Requirement 3) and redirect to `/login`.
+
+### Requirement 27: My Tasks Page
+
+**User Story:** As a board member, I want a page listing every card assigned to me across all my boards, grouped by board, so that I can see my workload without opening each board separately.
+
+#### Acceptance Criteria
+
+1. WHEN an authenticated User navigates to `/my-tasks`, THE frontend SHALL fetch that User's assigned Cards and render them grouped by Board, each group headed by its Board's name.
+2. WHILE the request is pending, THE frontend SHALL render the Loading state (Requirement 18.1); IF the request fails, THEN THE frontend SHALL render the Error state (Requirement 18.2).
+3. WHEN a User selects a Card on `/my-tasks`, THE frontend SHALL navigate to that Card's Board with that Card's id, reusing the same navigation mechanism a Search Result already uses to open a Card's Detail View once the Board's data has loaded (Requirement 23.4).
+4. THE frontend SHALL render each Card entry with its title, due date (if any), and Staleness Indicator (if stale), consistent with how a Card is rendered elsewhere (Requirement 15).
+5. IF the requesting User has no assigned Cards, THEN THE frontend SHALL render an empty-state message rather than an empty page.
+6. THE frontend SHALL provide a link to `/my-tasks` from the Board Navigation Sidebar (Requirement 22).
+7. IF a User who is not authenticated navigates to `/my-tasks`, THEN THE frontend SHALL treat it as a Protected Route (Requirement 3) and redirect to `/login`.

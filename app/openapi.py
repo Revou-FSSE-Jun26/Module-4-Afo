@@ -26,6 +26,8 @@ from apispec import APISpec
 from apispec.ext.marshmallow import MarshmallowPlugin
 from apispec_webframeworks.flask import FlaskPlugin
 
+from app.blueprints.analytics.routes import clear_done_column, get_board_analytics, set_done_column
+from app.blueprints.analytics.schema import BoardAnalyticsResponseSchema, SetDoneColumnSchema
 from app.blueprints.attachments.routes import (
     add_attachment,
     delete_attachment,
@@ -118,9 +120,11 @@ _SCHEMAS = [
     AddAttachmentSchema,
     AttachmentResponseSchema,
     SearchResultSchema,
+    BoardAnalyticsResponseSchema,
+    SetDoneColumnSchema,
 ]
 
-#: Every route view function across the 8 blueprints, in the same order as
+#: Every route view function across the 10 blueprints, in the same order as
 #: `app/__init__.py` registers their blueprints. Each function's docstring
 #: carries the YAML operation block (`---` onward) that
 #: `apispec_webframeworks.flask.FlaskPlugin` reads via `spec.path(view=...)`.
@@ -172,6 +176,10 @@ _VIEWS = [
     delete_attachment,
     # search blueprint (Search_Service).
     search,
+    # analytics blueprint (Analytics_Service).
+    get_board_analytics,
+    set_done_column,
+    clear_done_column,
 ]
 
 

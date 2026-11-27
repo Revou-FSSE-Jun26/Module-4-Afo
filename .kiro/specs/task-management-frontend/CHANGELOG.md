@@ -284,3 +284,36 @@
 - Affected design: "Due Date on the Board-view Card entry (Requirement 9.8)" paragraph (layout/sizing description updated).
 - Affected implementation: `components/card-item/CardItem.tsx`. `npx tsc --noEmit` and `npx eslint .` pass clean.
 - Affected tasks: Task 2.32 gained a dated follow-up resolution note.
+
+## V20 - 2026-11-27
+### Changes
+- Added Requirement 26 (User Profile Page) to requirements.md: an authenticated User can view and update their `name`/`email` on a dedicated `/profile` page, pre-populated from `AuthContext`; a duplicate-email conflict shows inline on the `email` field; no password field is rendered on this page; an "Edit Profile" link is added to the existing Account Menu; the route is Protected like every other non-auth page.
+- Added the "User Profile Page (Requirement 26)" design.md section: `app/profile/page.tsx` (top-level route, not nested under `app/boards/`, since the Board Navigation Sidebar is scoped to `/boards/*` only) + `components/account/ProfileForm.tsx` + `useProfileForm`; a new `AuthContext.updateUser(nextUser)` primitive (distinct from `login`, which also requires a new token) that updates the Session's `user` while leaving `token` untouched; a new `UserMenu` item. Updated the Routing map (new `/profile` row), Error Handling & Toast Mapping table (`VALIDATION_ERROR`/`CONFLICT` rows extended with R26 citations), Property 4 (client/backend validation-bounds parity, extended to cover profile `name`/`email`), and the Project structure tree (new `app/profile/`, `components/account/` — the latter previously undocumented even for the pre-existing `ChangePasswordForm.tsx` — `hooks/useProfileForm.ts`).
+- Added Tasks 2.43-2.45 to tasks.md: the `AuthContext`/`useAuth`/`useProfileForm`/`ProfileForm`/page/`UserMenu` implementation (2.43), an optional component test (2.44), and a checkpoint (2.45). Added a Notes bullet.
+- This is a requirements.md + design.md + tasks.md round, all three together, per the user's explicit request to update the spec before any implementation. No code or test changes made.
+
+### Reason
+- Per user request, following an audit against the original project brief that found the `/profile` page (and its backend counterpart, `GET`/`PATCH /api/users/me`) was entirely missing — no route, component, or hook existed for it anywhere in the codebase. Paired with `task-management-backend` CHANGELOG V18 in the same round, which specs the backend endpoint this page calls. The user asked to update both specs first, stopping before implementation so they can be reviewed before any code is written.
+
+### Impact
+- Affected requirements: Requirement 26 (new).
+- Affected design: new "User Profile Page (Requirement 26)" section under Components and Interfaces; Routing map (new row); State Management → `AuthContext` (new `updateUser` primitive); Error Handling & Toast Mapping table (`VALIDATION_ERROR`/`CONFLICT` rows extended); Correctness Properties → Property 4 (extended); Project structure tree (`app/profile/`, `components/account/`, `hooks/useProfileForm.ts` added).
+- Affected implementation: none yet — no code or test changes made this round.
+- Affected tasks: new Tasks 2.43-2.45; Notes section updated.
+
+## V21 - 2026-11-27
+### Changes
+- Added Requirement 27 (My Tasks Page) to requirements.md: an authenticated User can navigate to `/my-tasks` to see every Card assigned to them, grouped by Board, with Loading/Error/empty states, Card selection reusing the existing Search Result navigation convention, a link from the Board Navigation Sidebar, and the usual Protected Route redirect.
+- Added the "My Tasks Page (Requirement 27)" design.md section: `app/my-tasks/page.tsx` + `components/my-tasks/MyTasksList.tsx` + `useMyTasks`, calling the new `GET /api/cards/mine` (`task-management-backend` Requirement 22, added in that spec's CHANGELOG V20 in the same round); grouping the backend's flat per-Card response by `board_id` client-side. Added a "My Tasks link" paragraph to the existing Board Navigation Sidebar (Requirement 22) section. Updated the Routing map (new `/my-tasks` row) and Project structure tree (`app/my-tasks/`, `components/my-tasks/`, `hooks/useMyTasks.ts`).
+- Also added `BaseBadge` (`components/shared/BaseBadge.tsx`) as a design/implementation-only addition (no new Requirement): `CardDetailView`'s Label chip (Requirement 12.10) repeated its own pill styling inline instead of using a shared primitive, which is exactly what `frontend.md`'s "No one-off reimplementations of shared primitives" rule flags — found while auditing the original project brief's "Shared Components" list (which named a generic `BaseBadge` with color variants) against this codebase, where no such component existed at all. Documented in the Label Management (Requirement 12) design section and the Project structure tree.
+- Added Tasks 2.46-2.48 to tasks.md for Requirement 27, and Task 2.49 for the `BaseBadge` extraction. Added two Notes bullets.
+- This is a requirements.md + design.md + tasks.md round, all three together, per the user's explicit request to update the spec before any implementation. No code or test changes made.
+
+### Reason
+- Per user request, following the same project-brief audit that surfaced Requirements 21/26 (profile) and the backend's notification-pagination gap: the original brief asked for a `/my-tasks` page and a generic `BaseBadge` shared component, and neither existed anywhere in this spec or codebase. Paired with `task-management-backend` CHANGELOG V20, which specs the `GET /api/cards/mine` endpoint this page calls (no such cross-Board Card query existed on the backend either). The user asked to update the spec first, stopping before implementation.
+
+### Impact
+- Affected requirements: Requirement 27 (new).
+- Affected design: new "My Tasks Page (Requirement 27)" section under Components and Interfaces; Board Navigation Sidebar section (new "My Tasks link" paragraph); Label Management section (new `BaseBadge` paragraph); Routing map (new row); Project structure tree (`app/my-tasks/`, `components/my-tasks/`, `components/shared/BaseBadge.tsx`, `hooks/useMyTasks.ts`).
+- Affected implementation: none yet — no code or test changes made this round.
+- Affected tasks: new Tasks 2.46-2.49; Notes section updated.

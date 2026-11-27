@@ -341,6 +341,50 @@ Each task references the `task-management-frontend` `requirements.md` acceptance
     - _Requirements: 25_
     - _Design: Components and Interfaces → Due Date Reminder (Requirement 25); Correctness Properties → Property 10_
 
+  - [ ] 2.43 Implement the User Profile Page (Requirement 26)
+    - `context/AuthContext.tsx`: add `updateUser(nextUser: User): void` to `AuthContextValue` — sets `user` state and rewrites the persisted `localStorage` session with `nextUser` and the existing `token` (no new token involved)
+    - `hooks/useAuth.ts`: add `updateProfile(data: { name: string; email: string }): Promise<User>` — `PATCH`es `/api/users/me` with the current `token`, then calls `updateUser(nextUser)` and returns it; lets any `ApiError` propagate to the caller
+    - `hooks/useProfileForm.ts`: seeds local `name`/`email` state from `AuthContext`'s `user` on mount (26.1); client-side validates `name` (1-100 chars, non-blank) and `email` (1-254 chars, basic format check) matching `RegisterSchema`'s bounds (Property 4); on submit calls `useAuth.updateProfile`, and on success shows a confirmation Toast (26.2); maps `CONFLICT` to an inline error on the `email` field using the backend's own message (26.3), `VALIDATION_ERROR` to inline per-field errors via `getErrorFields` (26.4), anything else to `showErrorToast`
+    - `components/account/ProfileForm.tsx`: renders the `name`/`email` fields (no password field, 26.5) bound to `useProfileForm`'s state/handlers
+    - `app/profile/page.tsx`: calls `useAuthGuard()` to redirect to `/login` when there is no Session (26.7); renders a minimal header ("Back to Boards" link) plus `ProfileForm`
+    - `components/shared/UserMenu.tsx`: add an "Edit Profile" `UserMenuItem` above "Reset Password", navigating to `/profile` (26.6)
+    - _Requirements: 26.1, 26.2, 26.3, 26.4, 26.5, 26.6, 26.7_
+    - _Design: Components and Interfaces → User Profile Page (Requirement 26); Routing map; State Management → `AuthContext`; Error Handling & Toast Mapping; Correctness Properties → Property 4_
+
+  - [ ]* 2.44 Write component test for the Profile form's validation and error mapping
+    - Assert the form is pre-populated from `AuthContext.user` on mount (26.1); assert a `CONFLICT` response shows inline on the `email` field rather than a Toast (26.3); assert a `VALIDATION_ERROR` response shows inline per field (26.4); assert no password field is ever rendered (26.5)
+    - _Requirements: 26.1, 26.3, 26.4, 26.5_
+    - Not implemented this round — no test runner is configured in this project yet, same deferral as every other optional task since Task 1.18's checkpoint.
+
+  - [ ] 2.45 Checkpoint - ensure the User Profile Page integrates with the existing Session, Account Menu, and error/toast mapping
+    - Verify `AuthContext.updateUser` leaves `token` and its expiry untouched while `user` reflects the new name/email immediately after a successful submit; verify the Account Menu's new "Edit Profile" item navigates to `/profile` and the existing "Reset Password" item is unaffected; verify an unauthenticated visit to `/profile` redirects to `/login` (26.7); ask the user if questions arise
+    - _Requirements: 26_
+    - _Design: Components and Interfaces → User Profile Page (Requirement 26)_
+
+  - [ ] 2.46 Implement the My Tasks Page (Requirement 27)
+    - `hooks/useMyTasks.ts`: fetches `GET /api/cards/mine` once on mount (`task-management-backend` Requirement 22), exposes `{ cardsByBoard, status }` where `cardsByBoard` groups the flat response by `board_id` while preserving the backend's `due_date`-ascending order within each group (27.1)
+    - `components/my-tasks/MyTasksList.tsx`: renders one heading per Board followed by its Cards; each Card entry shows title, due date, and `StalenessBadge` (27.4), linking to `/boards/<board_id>?card=<card_id>` (27.3, the existing Search Result navigation convention); renders "No tasks assigned to you yet." when `cardsByBoard` is empty (27.5); `status` drives the existing `LoadingState`/`ErrorState` (27.2)
+    - `app/my-tasks/page.tsx`: calls `useAuthGuard()` (27.7) and renders `MyTasksList`
+    - `components/shared/BoardSidebar.tsx`: add a "My Tasks" link (to `/my-tasks`) above the Board list, following the same icon+label row and minimize behavior every Board row already uses (27.6)
+    - _Requirements: 27.1, 27.2, 27.3, 27.4, 27.5, 27.6, 27.7_
+    - _Design: Components and Interfaces → My Tasks Page (Requirement 27); Board Navigation Sidebar → My Tasks link; Routing map_
+
+  - [ ]* 2.47 Write component test for My Tasks grouping and navigation
+    - Assert Cards are grouped under the correct Board heading and ordered by `due_date` within each group; assert selecting a Card navigates to `/boards/<board_id>?card=<card_id>`; assert the empty-state message renders when the response is `[]`
+    - _Requirements: 27.1, 27.3, 27.5_
+    - Not implemented this round — no test runner is configured in this project yet.
+
+  - [ ] 2.48 Checkpoint - ensure the My Tasks Page integrates with the existing Sidebar, Search navigation convention, and error/toast mapping
+    - Verify the Sidebar's new "My Tasks" link renders at every `isOpen` state consistently with Board rows; verify Card selection opens the right Card's Detail View on the right Board via the existing `?card=` mechanism with no change needed to `app/boards/[boardId]/page.tsx`; verify an unauthenticated visit to `/my-tasks` redirects to `/login` (27.7); ask the user if questions arise
+    - _Requirements: 27_
+    - _Design: Components and Interfaces → My Tasks Page (Requirement 27)_
+
+  - [ ] 2.49 Introduce `BaseBadge` and migrate the Card Detail Label chip to it
+    - `components/shared/BaseBadge.tsx` (new): the shared `color`+`children` pill primitive described in design.md's Label Management section
+    - `components/card-detail/CardDetailView.tsx`: replace the inline `rounded-full px-2 py-0.5 ...` Label-chip `<span>` with `<BaseBadge color={label.color as LabelColor}>{label.name}</BaseBadge>` — no visual or behavioral change, per `frontend.md` Styling Standards #6 ("No one-off reimplementations of shared primitives")
+    - _Requirements: 12.10_
+    - _Design: Components and Interfaces → Label Management (Requirement 12) → `BaseBadge`_
+
 ## Notes
 
 - Tasks marked with `*` are optional (tests) and can be skipped for a faster MVP; core implementation tasks are never marked optional.
@@ -351,6 +395,8 @@ Each task references the `task-management-frontend` `requirements.md` acceptance
 - Task 2.31 supersedes Task 2.10's original board-level Label management half (`LabelPanel`/`useBoardLabels`, now removed); Task 2.10 itself is left checked and in place for history, with a pointer to 2.31.
 - Tasks 2.25-2.30 implement Requirements 22-23 (Board Navigation Sidebar, Global Search), whose requirements.md/design.md were added immediately before this tasks.md update, in the same round rather than a separate design-only round.
 - Task 2.32 implements Requirement 9.8, added to requirements.md in the same round (CHANGELOG V18); it is a small, independent slice of the `due_date`/`assignee_id` "Pending dependency" the Overview has tracked since V17 for Requirement 24 — only the `due_date` half, needed to show it on the Board view now, not the filtering feature itself.
+- Tasks 2.43-2.45 implement Requirement 26 (User Profile Page), added to requirements.md/design.md in the same round (CHANGELOG V20), per the user's explicit request to update the spec before any implementation — mirroring Requirement 15's single-round shape on the backend side rather than a separate design-only round.
+- Tasks 2.46-2.48 implement Requirement 27 (My Tasks Page), added to requirements.md/design.md in the same round (CHANGELOG V21), paired with `task-management-backend` CHANGELOG V20's new `GET /api/cards/mine` endpoint. Task 2.49 (`BaseBadge`) is a design/implementation-only addition with no new Requirement — it replaces an existing one-off badge reimplementation in `CardDetailView` that was already covered by Requirement 12's Label-chip behavior.
 - Tasks 2.33-2.38 implement Requirement 24 (Board Filtering), whose requirements.md/design.md section predates this tasks.md update (tracked as a "Pending dependency" since V17) but was left without task entries until now. Task 2.33 closes the `assignee_id` half of that pending dependency (the `due_date` half was already closed by Task 2.32); Tasks 1.13/2.6's `createCard`/`updateCard` optimistic paths and `boardTransforms.ts` are extended in place rather than duplicated. Tasks 2.34/2.36/2.38 implemented 2026-11-26 alongside Tasks 2.19-2.24 (Card Assignment, Notifications) in the same round.
 - Tasks 2.39-2.42 implement Requirement 25 (Due Date Reminder), also left without task entries until now; the Reminder control rides along in `useCardDetailForm`/`CardDetailView` (Task 2.9) and the existing `useBoardDnd.updateCard` request rather than adding a new hook, component, or backend call of its own.
 
