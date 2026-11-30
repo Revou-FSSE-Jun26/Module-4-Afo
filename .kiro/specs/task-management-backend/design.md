@@ -665,7 +665,7 @@ Constraints/indexes:
 | `title` | `VARCHAR(255)` | `NOT NULL` — 1-255 chars (R7.1, R7.2) |
 | `description` | `TEXT` | `NULL` — unbounded storage type; 10,000-char cap enforced by the input schema only, per `data-model.md` §3 (R7.2) |
 | `due_date` | `DATE` | `NULL` — R7.2 specifies an ISO 8601 *date* (not a timestamp), so `DATE` is used rather than `TIMESTAMPTZ` |
-| `position` | `NUMERIC` | `NOT NULL CHECK (position >= 0)` (R7.1, R8.1) |
+| `order` | `FLOAT` | `NOT NULL CHECK ("order" >= 0)` (R7.1, R8.1) |
 | `version` | `INTEGER` | `NOT NULL DEFAULT 0` — optimistic lock for move (R8.6) |
 | `column_entered_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` — its own column, never derived from `updated_at` (R13.1-R13.3) |
 | `assignee_id` | `UUID` | `NULL REFERENCES users(id) ON DELETE SET NULL` — the Card's current Assignee, or none (R16.1-R16.3, R16.7) |
@@ -674,10 +674,11 @@ Constraints/indexes:
 | `updated_by` | `UUID` | `NULL REFERENCES users(id) ON DELETE SET NULL` |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
+| `deleted_at` | `TIMESTAMPTZ` | `NULL` — soft-deletion marker; every Card read (list/get/move) filters `deleted_at IS NULL` per `data-model.md` §2 |
 
 Constraints/indexes:
-- `ck_cards_position_non_negative CHECK (position >= 0)`
-- `idx_cards_column_id_position (column_id, position)` — "all Cards in this Column, ordered" (R3.3, R7.1, R8.1)
+- `ck_cards_order_non_negative CHECK ("order" >= 0)`
+- `idx_cards_column_id_order (column_id, "order")` — "all Cards in this Column, ordered" (R3.3, R7.1, R8.1)
 - `idx_cards_assignee_id (assignee_id)` — supports "clear this User's assignments on membership removal" (R16.6) and a future "cards assigned to me" filter
 
 `ON DELETE SET NULL` (not `CASCADE`) on `assignee_id`: removing a User's account (out of scope for Requirements 1-17, but the FK behavior must still be chosen per `data-model.md` §4) must never delete the Card itself, only clear who it's assigned to — the same reasoning as `updated_by`.
@@ -767,15 +768,15 @@ Constraints/indexes:
 
 ### Position-based ordering and optimistic locking (R6, R8, R13)
 
-Both `columns.position` and `cards.position` are `NUMERIC`, letting a moved item take the midpoint of its new neighbors with a single-row update instead of renumbering every sibling (`data-model.md` §3). `reorder_columns` and `move_card` each:
+`columns.position` is `NUMERIC` and `cards.order` is `FLOAT`; either lets a moved item take the midpoint of its new neighbors with a single-row update instead of renumbering every sibling, the fractional-ordering-column rationale `data-model.md` §3 lays out. `cards.order`'s `FLOAT` type is a deliberate, requested deviation from that section's own "`NUMERIC`/`DECIMAL`, not `INTEGER`" wording (which names exact-arithmetic types without ruling `FLOAT` out directly) — accepting `FLOAT`'s binary rounding error on repeated bisection as a tradeoff for this column specifically. `reorder_columns` and `move_card` each:
 
 1. Open a single transaction.
-2. Lock the affected rows (`SELECT ... FOR UPDATE` on the Board's Columns, or the source+target Columns' Cards).
+2. Lock the affected rows (`SELECT ... FOR UPDATE` on the Board's Columns, or the source+target Columns' live, non-deleted Cards).
 3. Re-check the caller-supplied `version` against the stored `version` for the item being moved; a mismatch raises `StalePositionException` (409) without writing anything (R6.3, R8.6).
-4. Compute the new `position` as the midpoint between the two siblings that will flank the moved item at the target index (or `position - 1`/`position + 1` style gap if at either end), update the moved row's `position` and `version += 1`, and commit.
-5. A periodic maintenance job (outside the request path) renormalizes a Column's/Board's positions back to evenly-spaced integers when gaps become too small to bisect, per `data-model.md` §3; this job is out of scope for this feature's API surface and is not part of the task list below.
+4. Compute the new `position`/`order` as the midpoint between the two siblings that will flank the moved item at the target index (or a `-1`/`+1` style gap if at either end), update the moved row's `position`/`order` and `version += 1`, and commit.
+5. A periodic maintenance job (outside the request path) renormalizes a Column's/Board's `position`/`order` values back to evenly-spaced integers when gaps become too small to bisect, per `data-model.md` §3; this job is out of scope for this feature's API surface and is not part of the task list below.
 
-Because only the moved row's `position`/`version` is rewritten (not every sibling's), "every other Column/Card whose relative order is affected" (R6.2, R8.2) is satisfied by the `ORDER BY position` read path, not by rewriting those rows — their position values are unchanged, but their *rank* changes relative to the moved item's new value. This keeps the write narrow (one row) while still presenting the correct full order on every subsequent read.
+Because only the moved row's `position`/`order`/`version` is rewritten (not every sibling's), "every other Column/Card whose relative order is affected" (R6.2, R8.2) is satisfied by the `ORDER BY position`/`ORDER BY "order"` read path, not by rewriting those rows — their stored values are unchanged, but their *rank* changes relative to the moved item's new value. This keeps the write narrow (one row) while still presenting the correct full order on every subsequent read.
 
 ### Card staleness computation (R13)
 
@@ -849,7 +850,7 @@ For any User, the Board list returned contains exactly the Boards for which that
 
 ### Property 9: Ordered-collection consistency
 
-For any Board's Columns, a Column's Cards, a Card's Comments, or a Card's Attachments, the collection returned by the corresponding read endpoint is ordered non-decreasing by its documented ordering key (`position` for Columns and Cards; `created_at` for Comments; upload timestamp for Attachments).
+For any Board's Columns, a Column's Cards, a Card's Comments, or a Card's Attachments, the collection returned by the corresponding read endpoint is ordered non-decreasing by its documented ordering key (`position` for Columns, `order` for Cards; `created_at` for Comments; upload timestamp for Attachments).
 
 **Validates: Requirements 3.3, 10.2, 11.2**
 
@@ -891,7 +892,7 @@ For any Board with exactly one `owner` BoardMembership, a request to change that
 
 ### Property 16: Sibling append ordering
 
-For any Board's existing Columns, creating a new Column assigns it a `position` greater than every existing Column's `position` on that Board. For any Column's existing Cards, creating a new Card assigns it a `position` greater than every existing Card's `position` in that Column. In both cases the sibling count increases by exactly one.
+For any Board's existing Columns, creating a new Column assigns it a `position` greater than every existing Column's `position` on that Board. For any Column's existing (non-deleted) Cards, creating a new Card assigns it an `order` greater than every existing Card's `order` in that Column. In both cases the sibling count increases by exactly one.
 
 **Validates: Requirements 5.1, 7.1**
 
@@ -903,19 +904,19 @@ For any Column renamed with a valid name, the Column's `name` equals the submitt
 
 ### Property 18: Reorder/move algorithm correctness
 
-For any Board with its Columns, and any valid target position, moving a Column to that target position results in the moved Column occupying that position when all of the Board's Columns are read back ordered by `position`, with every other Column's relative order among themselves unchanged. For any Card and any valid target Column (on the same Board) and target position, moving the Card results in the Card occupying that Column and position when the target Column's Cards are read back ordered by `position`, with every other Card in the source and target Columns keeping its relative order among the Cards that did not move.
+For any Board with its Columns, and any valid target position, moving a Column to that target position results in the moved Column occupying that position when all of the Board's Columns are read back ordered by `position`, with every other Column's relative order among themselves unchanged. For any Card and any valid target Column (on the same Board) and target position, moving the Card results in the Card occupying that Column and position when the target Column's (non-deleted) Cards are read back ordered by `order`, with every other Card in the source and target Columns keeping its relative order among the Cards that did not move.
 
 **Validates: Requirements 6.1, 8.1**
 
 ### Property 19: Concurrent reorder conflict detection
 
-For any Column reorder or Card move whose request is based on a `version` that no longer matches the row's current stored `version` (because a concurrent reorder/move already advanced it), the request is rejected with a conflict error and no Column's or Card's `position` changes as a result.
+For any Column reorder or Card move whose request is based on a `version` that no longer matches the row's current stored `version` (because a concurrent reorder/move already advanced it), the request is rejected with a conflict error and no Column's `position` or Card's `order` changes as a result.
 
 **Validates: Requirements 6.3, 8.6**
 
 ### Property 20: Cross-board move rejection
 
-For any Card move request whose target Column belongs to a different Board than the Card's current Column, the request is rejected with a validation error and the Card's Column and position are unchanged.
+For any Card move request whose target Column belongs to a different Board than the Card's current Column, the request is rejected with a validation error and the Card's Column and `order` are unchanged.
 
 **Validates: Requirements 8.3**
 

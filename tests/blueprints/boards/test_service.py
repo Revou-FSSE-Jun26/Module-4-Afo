@@ -103,10 +103,10 @@ def test_get_board_returns_columns_and_cards_ordered_by_position(session):
     session.flush()
 
     card_2 = Card(
-        column_id=col_a.id, title="Second card", position=2, created_by=user.id
+        column_id=col_a.id, title="Second card", order=2, created_by=user.id
     )
     card_1 = Card(
-        column_id=col_a.id, title="First card", position=1, created_by=user.id
+        column_id=col_a.id, title="First card", order=1, created_by=user.id
     )
     session.add_all([card_2, card_1])
     session.flush()
@@ -171,7 +171,7 @@ def test_get_board_detail_includes_version_staleness_label_and_comment_fields(
     card = Card(
         column_id=column.id,
         title="Stale card",
-        position=1,
+        order=1,
         column_entered_at=stale_entered_at,
         created_by=user.id,
     )
@@ -269,7 +269,7 @@ def test_get_board_preserves_ordering_and_existing_field_values(session, columns
             card = Card(
                 column_id=column.id,
                 title=f"Card {col_index}-{card_index}",
-                position=card_index,
+                order=card_index,
                 created_by=user.id,
             )
             session.add(card)
@@ -290,7 +290,7 @@ def test_get_board_preserves_ordering_and_existing_field_values(session, columns
         assert [c.id for c in column.cards] == expected_cards_by_column_index[i]
         for j, card in enumerate(column.cards):
             assert card.title == f"Card {i}-{j}"
-            assert card.position == j
+            assert card.order == j
 
 
 def test_get_board_raises_not_found_for_missing_board(session):

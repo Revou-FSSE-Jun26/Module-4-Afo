@@ -73,15 +73,16 @@ def _get_card_or_404(board_id, column_id, card_id):
     """Loads the Card by `card_id` scoped to both `column_id` and
     `board_id`.
 
-    Raises `CardNotFoundException` if it doesn't exist, belongs to a
-    different Column, or `column_id` itself doesn't belong to
-    `board_id` (R7.7, R12.2).
+    Raises `CardNotFoundException` if it doesn't exist, is soft-deleted,
+    belongs to a different Column, or `column_id` itself doesn't belong
+    to `board_id` (R7.7, R12.2).
     """
     card = (
         Card.query.join(BoardColumn, Card.column_id == BoardColumn.id)
         .filter(
             Card.id == card_id,
             Card.column_id == column_id,
+            Card.deleted_at.is_(None),
             BoardColumn.board_id == board_id,
         )
         .first()
@@ -96,12 +97,16 @@ def _get_card_by_board_or_404(board_id, card_id):
     it belongs to `board_id`.
 
     Used by `move_card`, whose route has no `column_id` path segment.
-    Raises `CardNotFoundException` if it doesn't exist, or its Column
-    doesn't belong to `board_id` (R7.7, R12.2).
+    Raises `CardNotFoundException` if it doesn't exist, is soft-deleted,
+    or its Column doesn't belong to `board_id` (R7.7, R12.2).
     """
     card = (
         Card.query.join(BoardColumn, Card.column_id == BoardColumn.id)
-        .filter(Card.id == card_id, BoardColumn.board_id == board_id)
+        .filter(
+            Card.id == card_id,
+            Card.deleted_at.is_(None),
+            BoardColumn.board_id == board_id,
+        )
         .first()
     )
     if card is None:
@@ -137,24 +142,27 @@ def create_card(board_id, column_id, data, current_user):
     `board_id`, appended after its existing Cards (R7.1, R13.1).
 
     Resolves the Column against `board_id` first (R7.8); requires at
-    least `member` (R7.6). The new Card's `position` is one greater than
-    the current max in the Column, or `0` if empty; `column_entered_at`
-    is set to the creation timestamp (R13.1).
+    least `member` (R7.6). The new Card's `order` is one greater than
+    the current max among its live (non-deleted) siblings in the
+    Column, or `0` if empty; `column_entered_at` is set to the creation
+    timestamp (R13.1).
     """
     _get_column_or_404(board_id, column_id)
     require_role(current_user, board_id, "member")
 
-    max_position = (
-        db.session.query(func.max(Card.position)).filter_by(column_id=column_id).scalar()
+    max_order = (
+        db.session.query(func.max(Card.order))
+        .filter_by(column_id=column_id, deleted_at=None)
+        .scalar()
     )
-    next_position = Decimal(0) if max_position is None else max_position + 1
+    next_order = 0.0 if max_order is None else max_order + 1
 
     card = Card(
         column_id=column_id,
         title=data["title"],
         description=data.get("description"),
         due_date=data.get("due_date"),
-        position=next_position,
+        order=next_order,
         created_by=current_user.id,
     )
     db.session.add(card)
@@ -256,7 +264,7 @@ def move_card(board_id, card_id, data, current_user):
     exactly the "target Column isn't on the Card's Board" case.
 
     Locks the Card rows of the source and target Columns together
-    (`SELECT ... FOR UPDATE`, ordered by `position`; a single lock when
+    (`SELECT ... FOR UPDATE`, ordered by `order`; a single lock when
     source and target are the same Column) before validating
     `target_position` against the target Column's siblings (R8.1, R8.5)
     and re-checking `data["version"]` against the Card's stored
@@ -265,9 +273,9 @@ def move_card(board_id, card_id, data, current_user):
     the lock. Raises `ValidationError` or `StalePositionException`
     without writing anything on either failure.
 
-    Computes the new `position` as the midpoint of the Cards that will
-    flank the move (see `_compute_reordered_position`), updates the
-    moved Card's `column_id`/`position`/`version`, sets
+    Computes the new `order` as the midpoint of the Cards that will
+    flank the move (see `_compute_reordered_order`), updates the
+    moved Card's `column_id`/`order`/`version`, sets
     `column_entered_at` to now only when the target Column differs from
     the Card's current one (R13.2, R13.3), and commits in one
     transaction (R8.2).
@@ -287,8 +295,10 @@ def move_card(board_id, card_id, data, current_user):
     # either Column's order while this one is being computed/applied.
     column_ids = {card.column_id, target_column.id}
     locked_cards = (
-        Card.query.filter(Card.column_id.in_(column_ids))
-        .order_by(Card.position)
+        Card.query.filter(
+            Card.column_id.in_(column_ids), Card.deleted_at.is_(None)
+        )
+        .order_by(Card.order)
         .with_for_update()
         .all()
     )
@@ -313,7 +323,7 @@ def move_card(board_id, card_id, data, current_user):
 
     changing_column = target_column.id != card.column_id
     card.column_id = target_column.id
-    card.position = _compute_reordered_position(siblings, target_position)
+    card.order = _compute_reordered_order(siblings, target_position)
     card.version += 1
     card.updated_by = current_user.id
     if changing_column:
@@ -322,47 +332,47 @@ def move_card(board_id, card_id, data, current_user):
     return _attach_computed_fields(card)
 
 
-def _compute_reordered_position(siblings, target_position):
-    """Computes the `position` for a Card moving to `target_position`,
+def _compute_reordered_order(siblings, target_position):
+    """Computes the `order` for a Card moving to `target_position`,
     given `siblings` (every other Card in the target Column, ordered by
-    `position`, excluding the Card being moved).
+    `order`, excluding the Card being moved).
 
     Takes the midpoint of the two Cards that will flank the move. At
     either end (no flanking Card on that side), falls back to a +/-1 gap
     from the one remaining neighbor.
 
-    `position` is constrained non-negative (`ck_cards_position_non_negative`),
-    so inserting before a neighbor already at `position == 0` can't use
-    `position - 1`. Instead, that neighbor is shifted up — to the
+    `order` is constrained non-negative (`ck_cards_order_non_negative`),
+    so inserting before a neighbor already at `order == 0` can't use
+    `order - 1`. Instead, that neighbor is shifted up — to the
     midpoint with its own next sibling, or by a full step if it has
-    none — freeing its old position for the moved Card. Its `version`
-    is bumped too, since its `position` just changed: a client holding
+    none — freeing its old order for the moved Card. Its `version`
+    is bumped too, since its `order` just changed: a client holding
     the stale version must not be able to overwrite it undetected.
     """
     if not siblings:
-        return Decimal(0)
+        return 0.0
 
     if target_position == 0:
         after = siblings[0]
-        if after.position > 0:
-            return after.position / 2
+        if after.order > 0:
+            return after.order / 2
 
-        vacated_position = after.position
+        vacated_order = after.order
         next_after = siblings[1] if len(siblings) > 1 else None
-        after.position = (
-            (after.position + next_after.position) / 2
+        after.order = (
+            (after.order + next_after.order) / 2
             if next_after is not None
-            else after.position + 1
+            else after.order + 1
         )
         after.version += 1
-        return vacated_position
+        return vacated_order
 
     if target_position >= len(siblings):
-        return siblings[-1].position + 1
+        return siblings[-1].order + 1
 
     before = siblings[target_position - 1]
     after = siblings[target_position]
-    return (before.position + after.position) / 2
+    return (before.order + after.order) / 2
 
 
 def list_my_cards(user):
@@ -382,7 +392,7 @@ def list_my_cards(user):
         db.session.query(Card, Board.id, Board.name)
         .join(BoardColumn, Card.column_id == BoardColumn.id)
         .join(Board, BoardColumn.board_id == Board.id)
-        .filter(Card.assignee_id == user.id)
+        .filter(Card.assignee_id == user.id, Card.deleted_at.is_(None))
         .order_by(Card.due_date.asc().nullslast())
         .all()
     )

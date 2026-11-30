@@ -67,7 +67,7 @@ def _make_card(session, column, user, title="A card", age=None, created_by=None,
     card = Card(
         column_id=column.id,
         title=title,
-        position=0,
+        order=0,
         created_by=created_by or user.id,
         column_entered_at=entered_at,
         created_at=entered_at,

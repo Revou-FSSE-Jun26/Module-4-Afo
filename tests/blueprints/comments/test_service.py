@@ -48,7 +48,7 @@ def _make_card(session, board, user):
     column = BoardColumn(board_id=board.id, name="To Do", position=0, created_by=user.id)
     session.add(column)
     session.flush()
-    card = Card(column_id=column.id, title="A Card", position=0, created_by=user.id)
+    card = Card(column_id=column.id, title="A Card", order=0, created_by=user.id)
     session.add(card)
     session.flush()
     return card

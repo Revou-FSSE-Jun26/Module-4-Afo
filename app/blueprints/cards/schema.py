@@ -14,7 +14,7 @@ request body that includes any of those keys never reaches `card_service`
 with them (R13.7); `card_service` (Task 13.2) derives all three solely from
 the Card's own `column_entered_at` column. `card_service` is responsible for
 the business rules that depend on existing data, such as where a new Card's
-`position` lands or whether a Column belongs to the path's Board.
+`order` lands or whether a Column belongs to the path's Board.
 
 `MoveCardSchema` validates that `target_column_id` is a present UUID and
 `target_position` is a present, non-negative integer, and that `version` is
@@ -94,13 +94,11 @@ class MoveCardSchema(Schema):
 class CardResponseSchema(Schema):
     """Serializes a `Card` for API responses.
 
-    `id`/`column_id`/`created_by`/`updated_by` as UUIDs, `position` and
-    `days_in_column` as strings (both are `Decimal`-backed — `position` is a
-    SQL `NUMERIC`, `days_in_column` is a `Decimal` per
-    `card_service.compute_staleness` — serialized the same way as
-    `ColumnResponseSchema.position`), `column_entered_at`/`created_at`/
-    `updated_at` as ISO 8601 UTC, per `backend.md` Section 2a's fixed
-    serialization formats.
+    `id`/`column_id`/`created_by`/`updated_by` as UUIDs, `order` as a
+    float (backed by a SQL `FLOAT` column) and `days_in_column` as a
+    string (`Decimal`-backed, per `card_service.compute_staleness`),
+    `column_entered_at`/`created_at`/`updated_at` as ISO 8601 UTC, per
+    `backend.md` Section 2a's fixed serialization formats.
 
     `label_ids`, `comment_count`, `is_stale`, and `days_in_column` are
     read-time computed fields populated by `card_service.get_card` (Task
@@ -114,7 +112,7 @@ class CardResponseSchema(Schema):
     title = fields.String(dump_only=True)
     description = fields.String(dump_only=True, allow_none=True)
     due_date = fields.Date(dump_only=True, allow_none=True)
-    position = fields.Decimal(as_string=True, dump_only=True)
+    order = fields.Float(dump_only=True)
     version = fields.Integer(dump_only=True)
     column_entered_at = fields.DateTime(format="iso", dump_only=True)
     created_by = fields.UUID(dump_only=True)

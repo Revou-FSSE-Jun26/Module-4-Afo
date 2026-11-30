@@ -67,7 +67,7 @@ class CardSummarySchema(Schema):
 
     id = fields.String(dump_only=True)
     title = fields.String(dump_only=True)
-    position = fields.Decimal(as_string=True, dump_only=True)
+    order = fields.Float(dump_only=True)
     version = fields.Integer(dump_only=True)
     is_stale = fields.Boolean(dump_only=True)
     days_in_column = fields.Decimal(as_string=True, dump_only=True)

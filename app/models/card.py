@@ -17,9 +17,9 @@ class Card(db.Model):
     __tablename__ = "cards"
     __table_args__ = (
         db.CheckConstraint(
-            "position >= 0", name="ck_cards_position_non_negative"
+            '"order" >= 0', name="ck_cards_order_non_negative"
         ),
-        db.Index("idx_cards_column_id_position", "column_id", "position"),
+        db.Index("idx_cards_column_id_order", "column_id", "order"),
         db.Index("idx_cards_assignee_id", "assignee_id"),
     )
 
@@ -36,7 +36,7 @@ class Card(db.Model):
     title = db.Column(db.String(255), nullable=False)
     description = db.Column(db.Text, nullable=True)
     due_date = db.Column(db.Date, nullable=True)
-    position = db.Column(db.Numeric, nullable=False)
+    order = db.Column(db.Float, nullable=False)
     version = db.Column(db.Integer, nullable=False, server_default=text("0"))
     column_entered_at = db.Column(
         db.DateTime(timezone=True),
@@ -69,6 +69,7 @@ class Card(db.Model):
         server_default=func.now(),
         onupdate=func.now(),
     )
+    deleted_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
     column = db.relationship("BoardColumn", foreign_keys=[column_id])
     """Read-only link to the owning BoardColumn, used by

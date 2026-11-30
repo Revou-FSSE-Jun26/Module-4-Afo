@@ -48,7 +48,7 @@ def _make_card(session, column, user, title="Fix the phoenix login bug", descrip
         column_id=column.id,
         title=title,
         description=description,
-        position=0,
+        order=0,
         created_by=user.id,
     )
     session.add(card)

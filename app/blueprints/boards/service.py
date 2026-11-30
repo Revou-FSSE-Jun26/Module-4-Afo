@@ -68,15 +68,17 @@ def list_boards(current_user):
 
 
 def get_board(board_id, current_user):
-    """Return a Board with its Columns/Cards ordered by position (R3.3).
+    """Return a Board with its Columns ordered by `position` and each
+    Column's (non-deleted) Cards ordered by `order` (R3.3).
 
     Raises `BoardNotFoundException` if `board_id` doesn't exist (R3.8),
     then `require_role(..., "viewer")`, which raises
     `NotBoardMemberException` if `current_user` has no membership on the
     Board (R3.4). Columns and each Column's Cards are queried explicitly
-    ordered by `position` (rather than relying on relationship/insertion
-    order) and attached as plain `columns`/`cards` attributes for the route
-    layer's `BoardDetailResponseSchema` to serialize.
+    ordered by `position`/`order` respectively (rather than relying on
+    relationship/insertion order) and attached as plain `columns`/`cards`
+    attributes for the route layer's `BoardDetailResponseSchema` to
+    serialize.
 
     Each Card also gets `is_stale`/`days_in_column` (from
     `card_service.compute_staleness`) and `label_ids`/`comment_count`
@@ -101,8 +103,10 @@ def get_board(board_id, current_user):
     cards_by_column = {column_id: [] for column_id in column_ids}
     if column_ids:
         cards = (
-            Card.query.filter(Card.column_id.in_(column_ids))
-            .order_by(Card.position)
+            Card.query.filter(
+                Card.column_id.in_(column_ids), Card.deleted_at.is_(None)
+            )
+            .order_by(Card.order)
             .all()
         )
         for card in cards:

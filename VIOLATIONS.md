@@ -91,7 +91,7 @@ Citation format follows the convention `frontend.md` itself defines in
 
 ---
 
-## Open item (found, not yet fixed)
+## 4. Missing `deleted_at` on an app-managed table
 
 - **Guideline reference**: `data-model.md § 2. Required Columns`
   > Tables requiring soft deletion must include `deleted_at` as a nullable
@@ -101,9 +101,26 @@ Citation format follows the convention `frontend.md` itself defines in
 
 - **Violation found**: `data-model.md`'s own "Required Columns" rationale
   names `boards` and `cards` as this app's archivable entities, implying an
-  `archived_at` column on `cards`. `app/models/card.py` currently has neither
+  `archived_at` column on `cards`. `app/models/card.py` had neither
   `archived_at` nor `deleted_at` — archiving/soft-deletion for Cards was never
   implemented.
 
-- **Status**: Not yet fixed. Flagged here rather than silently left out of the
-  report.
+- **Fix applied**: Added `cards.deleted_at` (`TIMESTAMPTZ NULL`) via migration
+  `51f090a91652`, and added a `deleted_at IS NULL` filter to every Card read
+  path (`create_card`'s max-order lookup, `get_card`, `update_card`,
+  `delete_card`'s own lookup, `move_card`, `list_my_cards`, and the Board-detail
+  cards query). Done in the same round as renaming `cards.position` to
+  `cards.order` (as `FLOAT`), per explicit user request.
+
+- **Still open**: This is a partial fix, not a full soft-deletion feature.
+  `card_service.delete_card` still hard-deletes the row (`db.session.delete`)
+  — nothing sets `deleted_at` anywhere, so it is always `NULL` in the running
+  app; the read-side filters are inert until a soft-delete code path exists.
+  Separately, the violation's own wording above reads `data-model.md`'s
+  rationale as implying `archived_at` (a reversible *archive* action), not
+  `deleted_at` (permanent soft-deletion) — this fix added only the latter,
+  per the user's explicit instruction. No `archived_at` column, archive
+  endpoint, or archiving behavior exists for Cards (or Boards), and
+  requirements.md defines no archiving requirement for either.
+
+- **Source**: `.kiro/specs/task-management-backend/CHANGELOG.md`, V23.
