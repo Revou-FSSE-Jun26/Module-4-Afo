@@ -3,7 +3,7 @@
 /**
  * `useCardLabelPicker` — Requirements 12.1-12.6.
  *
- * Backs the Trello-style Label popover (`CardLabelPicker`) opened from
+ * Backs the Label popover (`CardLabelPicker`) opened from
  * the Card Detail View: toggling a Label on/off the current Card, and
  * creating/renaming/recoloring/deleting Board Labels — there is no
  * separate board-level Label management surface, per the user's own

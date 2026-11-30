@@ -2,7 +2,7 @@
 inclusion: always
 ---
 
-# Backend Guidelines — Trello-like Task Management App
+# Backend Guidelines — Kanban-Style Task Management App
 
 **Technology Stack:** Flask (Backend Framework), SQLAlchemy (ORM), Marshmallow (Validation and Serialization), PyJWT (Authentication Tokens).
 

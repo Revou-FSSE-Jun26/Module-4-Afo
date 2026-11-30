@@ -135,7 +135,7 @@
 - No code, migration, or test changes made — this version adds requirements.md, design.md, and tasks.md content only.
 
 ### Reason
-- Per user request: a Trello-style left sidebar needed a way to search across boards, columns, cards, and comments, with each result showing where it was found — the user asked for requirements and design for both the sidebar (frontend-only) and this search feature (frontend + backend) before any code, then separately asked for tasks.md to be brought in line, which this entry also covers in one combined round since no implementation happened between the two requests.
+- Per user request: a persistent left sidebar needed a way to search across boards, columns, cards, and comments, with each result showing where it was found — the user asked for requirements and design for both the sidebar (frontend-only) and this search feature (frontend + backend) before any code, then separately asked for tasks.md to be brought in line, which this entry also covers in one combined round since no implementation happened between the two requests.
 
 ### Impact
 - Affected requirements: Requirement 18 (new); Requirement 14.1 text corrected to list `Notification_Service`/`Search_Service`.
@@ -167,7 +167,7 @@
 - Fixed a pytest collection bug this surfaced: `tests/blueprints/search/` (added in V11) and the new `tests/blueprints/labels/` both lacked an `__init__.py` — every other `tests/blueprints/*/` package has one — so once both existed, their same-named `test_routes.py` modules collided under pytest's rootdir-relative import. Added the missing `__init__.py` to both.
 
 ### Reason
-- Per user request: label a card from within the Card Detail View (not a separate board-level screen), with an interactive Trello-style picker (search, toggle, pencil-to-edit, create) — which needs the backend to expose every Board Label on demand (not just ones a given browser session already knows about) and a way to edit an existing Label's name/color, neither of which existed before this round.
+- Per user request: label a card from within the Card Detail View (not a separate board-level screen), with an interactive Label picker (search, toggle, pencil-to-edit, create) — which needs the backend to expose every Board Label on demand (not just ones a given browser session already knows about) and a way to edit an existing Label's name/color, neither of which existed before this round.
 
 ### Impact
 - Affected requirements: Requirement 9.10, 9.11, 9.12 (new); 9.8 text extended to include "rename".
@@ -337,7 +337,7 @@
 
 ### Impact
 - Affected requirements: none (no requirements.md change).
-- Affected design: `.kiro/specs/task-management-backend/design.md` (`cards` Data Model table, ordering-algorithm section, Properties 9/16/18/19/20).
+- Affected design: `specs/design.md` (`cards` Data Model table, ordering-algorithm section, Properties 9/16/18/19/20).
 - Affected implementation: `app/models/card.py`, `app/blueprints/cards/service.py`, `app/blueprints/cards/schema.py`, `app/blueprints/boards/service.py`, `app/blueprints/boards/schema.py`, new migration `migrations/versions/51f090a91652_rename_cards_position_to_order_as_float_.py`, and six test files (`tests/blueprints/{boards,analytics,search}/test_routes.py` or `test_service.py`, `tests/blueprints/comments/test_{add_comment,service,routes}.py`). Full suite (145 tests) passes; migration verified both directions against `revotask_dev`.
 - Affected tasks: none — no tasks.md entry was added for this round.
 
@@ -355,6 +355,36 @@
 
 ### Impact
 - Affected requirements: none — requirements.md's Introduction explicitly excludes file structure ("implementation details ... are defined separately"), and `Auth_Service` (Glossary) remains a single logical domain component spanning Requirements 1, 2, 15, 21 regardless of which blueprint directory implements which part of it.
-- Affected design: `.kiro/specs/task-management-backend/design.md` — the Architecture blueprint-structure tree (split the `users/` entry into `auth/` and `users/`), and the former single "`users` blueprint — Auth_Service (Requirements 1, 2, 15, 21)" section split into "`auth` blueprint — Auth_Service (Requirements 1, 2)" and "`users` blueprint — Auth_Service (Requirements 15, 21)", with the endpoint table updated for the new `/api/users/password` path.
+- Affected design: `specs/design.md` — the Architecture blueprint-structure tree (split the `users/` entry into `auth/` and `users/`), and the former single "`users` blueprint — Auth_Service (Requirements 1, 2, 15, 21)" section split into "`auth` blueprint — Auth_Service (Requirements 1, 2)" and "`users` blueprint — Auth_Service (Requirements 15, 21)", with the endpoint table updated for the new `/api/users/password` path.
 - Affected implementation: new `app/blueprints/auth/{__init__,routes,service,schema}.py`; `app/blueprints/users/{routes,service,schema}.py` (register/login removed); `app/__init__.py`; `app/openapi.py`; `tests/blueprints/users/test_routes.py`; `frontend/hooks/useAuth.ts`.
 - Affected tasks: new Task 38 (38.1-38.3), new Task 39 (checkpoint), both resolved in this round; Task Dependency Graph waves 64-67; Notes section updated.
+
+## V25 - 2026-11-30
+### Changes
+- Moved this spec out of `.kiro/specs/task-management-backend/` to the project root as `specs/` (`requirements.md`, `design.md`, `tasks.md`, `CHANGELOG.md`, plus the Kiro-internal `.config.kiro`/`tasks.meta.json`), matching the directory layout `change-management.md` §3's own example already prescribes (`specs/<feature-name>/...`).
+- Moved three of the four steering documents out of `.kiro/specs/steering/` to a new root `guidelines/` directory: `backend.md` and `frontend.md` unchanged in content and name; `data-model.md` renamed to `database.md` (content unchanged). `core.md` and `change-management.md` stay at `.kiro/specs/steering/` — neither was named in the request driving this move.
+- Updated every internal reference to the old paths: `README.md`'s steering-documents paragraph; `VIOLATIONS.md`'s header, all five `data-model.md`/`database.md` guideline-reference citations, and its `specs/CHANGELOG.md` source pointers; this file's own `design.md`-location pointers (V23, V24 Impact sections); `design.md`'s own `database.md` citations (bare-filename citations in `.kiro/specs/task-management-backend/CHANGELOG.md`'s pre-V25 historical entries were left as written, per `change-management.md` §7's "never overwrite... previous decisions"); and `.kiro/specs/board-detail-nested-fields/design.md`/`tasks.md`'s pointers into this spec's `design.md`.
+- `task-management-frontend` and `playwright-test` specs, and their own steering/path references, were left untouched — out of scope for this request.
+
+### Reason
+- Per user request, to satisfy a "Struktur /specs dan /guidelines di root" review item (previously "Partially Met") asking for this spec and the steering guidelines to live at the project root instead of nested under `.kiro/`, with `data-model.md` renamed to `database.md`.
+
+### Impact
+- Affected requirements: none — requirements.md's Introduction excludes file structure from its scope, same as V24.
+- Affected design: none — `design.md`'s content is unchanged beyond the `data-model.md` → `database.md` citation rename described above.
+- Affected implementation: none — this is a documentation/spec file-structure move; no application code references these paths.
+- Affected tasks: none — no tasks.md entry was added for this round, consistent with V23's precedent for a pure file-structure change.
+
+## V26 - 2026-11-30
+### Changes
+- Per user request, replaced every mention of a third-party product name (`Trello`, `Pinterest`) across the repo with generic descriptive wording, since this app is a `Kiro`-built original and the user doesn't want other products named in its own files. In this spec: `requirements.md`'s and `design.md`'s "Trello-like task management application" → "Kanban-style task management application". Elsewhere in the repo: `README.md`'s same phrase; `VIOLATIONS.md`'s quoted `database.md` rule text; `guidelines/{frontend,backend,database}.md` headings and rule text ("Trello-style archive action", "a Trello list"); `frontend/app/layout.tsx`'s page `description`; three frontend code-comment mentions (`CardLabelPicker.tsx`, `CardItem.tsx`, `useCardLabelPicker.ts`); and historical wording in this file's own V11/V12 entries and in `.kiro/specs/task-management-frontend/`'s requirements.md/design.md/tasks.md/CHANGELOG.md.
+- `Kiro` itself was left alone — it's this project's actual, credited AI-workflow tool, not a product the app is being compared to.
+
+### Reason
+- Per explicit user instruction not to name other apps/products in the project's files; `Trello`/`Pinterest` were being used descriptively ("Trello-like", "Trello-style") throughout the specs, guidelines, and a few code comments.
+
+### Impact
+- Affected requirements: none in substance — only descriptive wording changed ("Trello-like" → "Kanban-style"), not any acceptance criterion.
+- Affected design: none in substance — same wording-only change in design.md's opening paragraph.
+- Affected implementation: `frontend/app/layout.tsx` (page metadata `description` string, user-visible), plus doc-comment wording in `CardLabelPicker.tsx`, `CardItem.tsx`, `useCardLabelPicker.ts` (comments only, no behavior change).
+- Affected tasks: none.

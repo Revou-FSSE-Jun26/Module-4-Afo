@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "RevoTask",
-  description: "A Trello-like task management app",
+  description: "A Kanban-style task management app",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

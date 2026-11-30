@@ -3,7 +3,7 @@ inclusion: fileMatch
 fileMatchPattern: "{app,components,hooks}/**/*"
 ---
 
-# Frontend Steering — Trello-like Task Management App
+# Frontend Steering — Kanban-Style Task Management App
 
 **Domain model:** The UI mirrors the backend hierarchy: a **Board** contains ordered **Columns** (lists), each Column contains ordered **Cards**. A Card can carry **Labels**, **Comments**, and an **assignee**. Component and hook names below follow this vocabulary (`Board`, `Column`, `Card`) — not generic names like `Task` or `Item` — so the UI layer stays legible against the backend's own `Board`/`Column`/`Card` resources.
 

@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This document defines the requirements for the frontend web client of a Trello-like task management application. The frontend is a Next.js (App Router) application that consumes the backend API described in the `task-management-backend` spec, letting a user register and log in, manage boards and their members, organize work into ordered columns and cards, and enrich cards with labels, comments, and attachments. These requirements describe observable client behavior (what renders, what a user can do, how the UI reacts to API responses); implementation details (component structure, styling, state management) are defined separately in the approved `frontend.md` steering document. This spec is maintained independently of `task-management-backend`: it has its own requirements, design, tasks, and changelog, and does not duplicate or restate backend service-layer behavior beyond what the client must know to render and react to it correctly.
+This document defines the requirements for the frontend web client of a Kanban-style task management application. The frontend is a Next.js (App Router) application that consumes the backend API described in the `task-management-backend` spec, letting a user register and log in, manage boards and their members, organize work into ordered columns and cards, and enrich cards with labels, comments, and attachments. These requirements describe observable client behavior (what renders, what a user can do, how the UI reacts to API responses); implementation details (component structure, styling, state management) are defined separately in the approved `frontend.md` steering document. This spec is maintained independently of `task-management-backend`: it has its own requirements, design, tasks, and changelog, and does not duplicate or restate backend service-layer behavior beyond what the client must know to render and react to it correctly.
 
 ## Glossary
 
@@ -21,7 +21,7 @@ This document defines the requirements for the frontend web client of a Trello-l
 - **Drop Placeholder**: The visual marker shown at the candidate insertion point while a Column or Card is being dragged, indicating where it will land if released there.
 - **Optimistic Update**: A state update applied to the UI immediately upon a user action, before the corresponding API request resolves, which is rolled back if that request fails.
 - **Staleness Indicator**: The visual badge and elapsed-time label shown on a Card using the `is_stale` and `days_in_column` fields returned by the backend.
-- **Hover Zoom Effect**: The micro-interaction where a Column is scaled up slightly in place while a pointer rests over it and scaled back down when the pointer leaves, animated with a smooth CSS transition rather than applied as an instant, discrete change, in the manner of Pinterest/Trello-style card grids.
+- **Hover Zoom Effect**: The micro-interaction where a Column is scaled up slightly in place while a pointer rests over it and scaled back down when the pointer leaves, animated with a smooth CSS transition rather than applied as an instant, discrete change, in the manner of masonry-style card grids.
 - **Toast**: A transient, non-blocking notification shown to report the outcome of an action (success or error).
 - **Protected Route**: Any application route other than the login and registration pages, which requires an active Session to render.
 - **Assignee**: The single Board member, if any, currently responsible for a Card, as returned by the backend's `assignee_id` field.

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes the technical design of the backend API for a Trello-like task management application, implementing Requirements 1-13. The backend is a Flask application using SQLAlchemy for persistence and Marshmallow for request validation and response serialization, organized as one Blueprint per feature area with business logic isolated in a service layer. All design decisions below follow the approved `backend.md` and `data-model.md` steering documents; no alternative architecture was considered, since those documents are binding.
+This document describes the technical design of the backend API for a Kanban-style task management application, implementing Requirements 1-13. The backend is a Flask application using SQLAlchemy for persistence and Marshmallow for request validation and response serialization, organized as one Blueprint per feature area with business logic isolated in a service layer. All design decisions below follow the approved `backend.md` and `database.md` steering documents; no alternative architecture was considered, since those documents are binding.
 
 The system's central domain hierarchy is `Board -> Column -> Card`, with `BoardMembership` controlling access to a `Board` and its descendants, and `Label`, `Comment`, and `Attachment` as satellite resources on a `Card`. Requirement 13 (card staleness) extends the `Card` resource with a `column_entered_at` timestamp and two fields (`is_stale`, `days_in_column`) computed at read time rather than stored.
 
@@ -498,7 +498,7 @@ Two routes expose the generated document, both registered without `@token_requir
 
 ## Data Models
 
-All tables follow `data-model.md`: `snake_case` plural table names, `UUID` primary keys defaulting to a time-ordered v7 value, explicit `created_at`/`updated_at`, explicit FK `ON DELETE` behavior with a supporting index on every FK column, `NUMERIC` fractional `position` columns, and named indexes/constraints using the `idx_`/`fk_`/`uq_`/`ck_` prefixes.
+All tables follow `database.md`: `snake_case` plural table names, `UUID` primary keys defaulting to a time-ordered v7 value, explicit `created_at`/`updated_at`, explicit FK `ON DELETE` behavior with a supporting index on every FK column, `NUMERIC` fractional `position` columns, and named indexes/constraints using the `idx_`/`fk_`/`uq_`/`ck_` prefixes.
 
 ```mermaid
 erDiagram
@@ -612,13 +612,13 @@ erDiagram
 | Column | Type | Constraints |
 |---|---|---|
 | `id` | `UUID` | `PRIMARY KEY DEFAULT uuidv7()` |
-| `email` | `CITEXT` | `NOT NULL UNIQUE` — case-insensitive per data-model.md; satisfies R1.2 |
+| `email` | `CITEXT` | `NOT NULL UNIQUE` — case-insensitive per database.md; satisfies R1.2 |
 | `password_hash` | `TEXT` | `NOT NULL` — never serialized (R1.4) |
 | `name` | `VARCHAR(100)` | `NOT NULL` — API enforces 1-100 chars (R1.1, R1.3) |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 
-No `deleted_at`: Requirements 1-13 define no account-deletion operation, so a soft-delete column would be speculative (`data-model.md` §2 forbids adding standard columns not required by the spec).
+No `deleted_at`: Requirements 1-13 define no account-deletion operation, so a soft-delete column would be speculative (`database.md` §2 forbids adding standard columns not required by the spec).
 
 ### `boards`
 
@@ -631,7 +631,7 @@ No `deleted_at`: Requirements 1-13 define no account-deletion operation, so a so
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 
-No `archived_at`/`deleted_at`: Requirement 3 defines only a hard delete (R3.7, cascading); archiving is not part of this spec, so the column is omitted per `data-model.md` §2.
+No `archived_at`/`deleted_at`: Requirement 3 defines only a hard delete (R3.7, cascading); archiving is not part of this spec, so the column is omitted per `database.md` §2.
 
 ### `board_memberships`
 
@@ -640,7 +640,7 @@ No `archived_at`/`deleted_at`: Requirement 3 defines only a hard delete (R3.7, c
 | `id` | `UUID` | `PRIMARY KEY DEFAULT uuidv7()` |
 | `board_id` | `UUID` | `NOT NULL REFERENCES boards(id) ON DELETE CASCADE` — deleting a Board deletes its memberships (R3.7) |
 | `user_id` | `UUID` | `NOT NULL REFERENCES users(id) ON DELETE CASCADE` |
-| `role` | `board_role` (native `ENUM('owner','member','viewer')`) | `NOT NULL` — stable, small set per `data-model.md` §3 |
+| `role` | `board_role` (native `ENUM('owner','member','viewer')`) | `NOT NULL` — stable, small set per `database.md` §3 |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` — serialized as `joined_at` in API responses |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` — bumped on role change |
 
@@ -676,7 +676,7 @@ Constraints/indexes:
 | `id` | `UUID` | `PRIMARY KEY DEFAULT uuidv7()` |
 | `column_id` | `UUID` | `NOT NULL REFERENCES columns(id) ON DELETE CASCADE` |
 | `title` | `VARCHAR(255)` | `NOT NULL` — 1-255 chars (R7.1, R7.2) |
-| `description` | `TEXT` | `NULL` — unbounded storage type; 10,000-char cap enforced by the input schema only, per `data-model.md` §3 (R7.2) |
+| `description` | `TEXT` | `NULL` — unbounded storage type; 10,000-char cap enforced by the input schema only, per `database.md` §3 (R7.2) |
 | `due_date` | `DATE` | `NULL` — R7.2 specifies an ISO 8601 *date* (not a timestamp), so `DATE` is used rather than `TIMESTAMPTZ` |
 | `order` | `FLOAT` | `NOT NULL CHECK ("order" >= 0)` (R7.1, R8.1) |
 | `version` | `INTEGER` | `NOT NULL DEFAULT 0` — optimistic lock for move (R8.6) |
@@ -687,14 +687,14 @@ Constraints/indexes:
 | `updated_by` | `UUID` | `NULL REFERENCES users(id) ON DELETE SET NULL` |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
-| `deleted_at` | `TIMESTAMPTZ` | `NULL` — soft-deletion marker; every Card read (list/get/move) filters `deleted_at IS NULL` per `data-model.md` §2 |
+| `deleted_at` | `TIMESTAMPTZ` | `NULL` — soft-deletion marker; every Card read (list/get/move) filters `deleted_at IS NULL` per `database.md` §2 |
 
 Constraints/indexes:
 - `ck_cards_order_non_negative CHECK ("order" >= 0)`
 - `idx_cards_column_id_order (column_id, "order")` — "all Cards in this Column, ordered" (R3.3, R7.1, R8.1)
 - `idx_cards_assignee_id (assignee_id)` — supports "clear this User's assignments on membership removal" (R16.6) and a future "cards assigned to me" filter
 
-`ON DELETE SET NULL` (not `CASCADE`) on `assignee_id`: removing a User's account (out of scope for Requirements 1-17, but the FK behavior must still be chosen per `data-model.md` §4) must never delete the Card itself, only clear who it's assigned to — the same reasoning as `updated_by`.
+`ON DELETE SET NULL` (not `CASCADE`) on `assignee_id`: removing a User's account (out of scope for Requirements 1-17, but the FK behavior must still be chosen per `database.md` §4) must never delete the Card itself, only clear who it's assigned to — the same reasoning as `updated_by`.
 
 `is_stale` and `days_in_column` (R13.4-R13.6) are **not** stored columns. They are pure functions of `column_entered_at` and the current time, computed synchronously in `card_service` on every read (`get_card`, list-cards-in-column) so they can never drift from `column_entered_at` and never need a background job to stay accurate (R13.6).
 
@@ -710,7 +710,7 @@ Constraints/indexes:
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
 
 Constraints/indexes:
-- `ck_labels_color CHECK (color IN ('gray','red','orange','yellow','green','blue','purple'))` — `VARCHAR` + `CHECK`, not a native `ENUM`, because `data-model.md` §3 calls out `labels.color` specifically as a set expected to grow (e.g. new palette entries) and a `CHECK` constraint is a simple migration to extend, unlike an `ENUM`. This fixed 7-value palette is the "Board's predefined set of allowed color values" referenced by R9.1/R9.2 — the set is global and identical for every Board, since no requirement describes per-Board custom palettes.
+- `ck_labels_color CHECK (color IN ('gray','red','orange','yellow','green','blue','purple'))` — `VARCHAR` + `CHECK`, not a native `ENUM`, because `database.md` §3 calls out `labels.color` specifically as a set expected to grow (e.g. new palette entries) and a `CHECK` constraint is a simple migration to extend, unlike an `ENUM`. This fixed 7-value palette is the "Board's predefined set of allowed color values" referenced by R9.1/R9.2 — the set is global and identical for every Board, since no requirement describes per-Board custom palettes.
 - `idx_labels_board_id (board_id)` — "all Labels on this Board" (R9.1, R9.9)
 
 ### `card_labels` (junction table)
@@ -774,20 +774,20 @@ Constraints/indexes:
 No `updated_at`: a Notification's only post-creation change is `is_read`, which does not need its own change-timestamp per this spec.
 
 Constraints/indexes:
-- `ck_notifications_type CHECK (type IN ('comment_added', 'card_assigned', 'board_invite', 'card_due_soon', 'card_stale', 'card_due_reminder'))` — `VARCHAR` + `CHECK`, not a native `ENUM`, since this set is expected to grow as new Notification types are added, per `data-model.md` §3's `labels.color` precedent. `card_due_reminder` (R19.7, added this round) is appended to the existing set via a plain `CHECK` migration, exactly the kind of low-cost extension this choice over a native `ENUM` was made for.
+- `ck_notifications_type CHECK (type IN ('comment_added', 'card_assigned', 'board_invite', 'card_due_soon', 'card_stale', 'card_due_reminder'))` — `VARCHAR` + `CHECK`, not a native `ENUM`, since this set is expected to grow as new Notification types are added, per `database.md` §3's `labels.color` precedent. `card_due_reminder` (R19.7, added this round) is appended to the existing set via a plain `CHECK` migration, exactly the kind of low-cost extension this choice over a native `ENUM` was made for.
 - `idx_notifications_user_id_created_at (user_id, created_at)` — "this User's own Notifications, newest first" (R17.7)
 - `idx_notifications_user_id_is_read (user_id, is_read)` — "this User's unread count" (R17.8), and the `read-all` bulk update's `WHERE` clause
 - `idx_notifications_card_id_type (card_id, type)` — supports `_notify_once_per_day`'s existence check for a given Card and Notification type
 
 ### Position-based ordering and optimistic locking (R6, R8, R13)
 
-`columns.position` is `NUMERIC` and `cards.order` is `FLOAT`; either lets a moved item take the midpoint of its new neighbors with a single-row update instead of renumbering every sibling, the fractional-ordering-column rationale `data-model.md` §3 lays out. `cards.order`'s `FLOAT` type is a deliberate, requested deviation from that section's own "`NUMERIC`/`DECIMAL`, not `INTEGER`" wording (which names exact-arithmetic types without ruling `FLOAT` out directly) — accepting `FLOAT`'s binary rounding error on repeated bisection as a tradeoff for this column specifically. `reorder_columns` and `move_card` each:
+`columns.position` is `NUMERIC` and `cards.order` is `FLOAT`; either lets a moved item take the midpoint of its new neighbors with a single-row update instead of renumbering every sibling, the fractional-ordering-column rationale `database.md` §3 lays out. `cards.order`'s `FLOAT` type is a deliberate, requested deviation from that section's own "`NUMERIC`/`DECIMAL`, not `INTEGER`" wording (which names exact-arithmetic types without ruling `FLOAT` out directly) — accepting `FLOAT`'s binary rounding error on repeated bisection as a tradeoff for this column specifically. `reorder_columns` and `move_card` each:
 
 1. Open a single transaction.
 2. Lock the affected rows (`SELECT ... FOR UPDATE` on the Board's Columns, or the source+target Columns' live, non-deleted Cards).
 3. Re-check the caller-supplied `version` against the stored `version` for the item being moved; a mismatch raises `StalePositionException` (409) without writing anything (R6.3, R8.6).
 4. Compute the new `position`/`order` as the midpoint between the two siblings that will flank the moved item at the target index (or a `-1`/`+1` style gap if at either end), update the moved row's `position`/`order` and `version += 1`, and commit.
-5. A periodic maintenance job (outside the request path) renormalizes a Column's/Board's `position`/`order` values back to evenly-spaced integers when gaps become too small to bisect, per `data-model.md` §3; this job is out of scope for this feature's API surface and is not part of the task list below.
+5. A periodic maintenance job (outside the request path) renormalizes a Column's/Board's `position`/`order` values back to evenly-spaced integers when gaps become too small to bisect, per `database.md` §3; this job is out of scope for this feature's API surface and is not part of the task list below.
 
 Because only the moved row's `position`/`order`/`version` is rewritten (not every sibling's), "every other Column/Card whose relative order is affected" (R6.2, R8.2) is satisfied by the `ORDER BY position`/`ORDER BY "order"` read path, not by rewriting those rows — their stored values are unchanged, but their *rank* changes relative to the moved item's new value. This keeps the write narrow (one row) while still presenting the correct full order on every subsequent read.
 

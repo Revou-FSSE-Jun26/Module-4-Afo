@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * `CardLabelPicker` — Requirements 12.1-12.6. A Trello-style popover,
+ * `CardLabelPicker` — Requirements 12.1-12.6. A Label-picker popover,
  * opened from the Card Detail View, that both toggles a Label on/off the
  * current Card and creates/renames/recolors/deletes Board Labels — there
  * is no separate board-level Label management surface; Label CRUD lives

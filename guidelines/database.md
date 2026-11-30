@@ -2,7 +2,7 @@
 inclusion: always
 ---
 
-# Database Standards — Trello-like Task Management App
+# Database Standards — Kanban-Style Task Management App
 
 **Core schema:** `users` ← `board_memberships` → `boards` ← `columns` ← `cards` → `card_labels` → `labels`; `cards` ← `comments`; `cards` ← `attachments`. `boards`, `columns`, and `cards` form the app's central ordered hierarchy, so the rules below call them out specifically wherever the generic rule needs a concrete example.
 
@@ -14,7 +14,7 @@ inclusion: always
 
 - **RULE:** Use descriptive names that clearly represent the data they store. Avoid abbreviations unless widely understood.
   **RATIONALE:** Clear names make the database easier to maintain and understand.
-  **EXAMPLE:** Use `board_id` instead of `brd_id`; use `column_id` on `cards` rather than a generic `list_id`/`parent_id`, since `column` is this app's own domain term for a Trello "list."
+  **EXAMPLE:** Use `board_id` instead of `brd_id`; use `column_id` on `cards` rather than a generic `list_id`/`parent_id`, since `column` is this app's own domain term for what other board apps call a generic "list."
 
 - **RULE:** Foreign key columns must use the referenced table's singular entity name followed by `_id`.
   **RATIONALE:** Consistent foreign key naming makes relationships easy to identify.
@@ -42,7 +42,7 @@ inclusion: always
   **RATIONALE:** Timestamps provide basic record lifecycle tracking.
   **EXAMPLE:** `created_at TIMESTAMPTZ NOT NULL`, `updated_at TIMESTAMPTZ NOT NULL` on every one of `boards`, `columns`, `cards`, `comments`.
 
-- **RULE:** Tables requiring soft deletion must include `deleted_at` as a nullable timestamp. Distinguish soft deletion from **archiving** — a Trello-style "archive this board/card" action is a distinct, user-reversible state and must use its own `archived_at` nullable timestamp, not `deleted_at`.
+- **RULE:** Tables requiring soft deletion must include `deleted_at` as a nullable timestamp. Distinguish soft deletion from **archiving** — a board-app-style "archive this board/card" action is a distinct, user-reversible state and must use its own `archived_at` nullable timestamp, not `deleted_at`.
   **RATIONALE:** Soft deletion preserves historical records without permanently removing data, but conflating it with archiving would make an archived (still fully visible-on-request, restorable-by-the-owner) board behave like a deleted one in every query that filters on `deleted_at IS NULL`.
   **EXAMPLE:** `boards.archived_at TIMESTAMPTZ NULL` (board hidden from the active board list but still fully intact and unarchivable by its owner) is separate from `boards.deleted_at TIMESTAMPTZ NULL` (board slated for permanent removal, e.g. after a retention window).
 

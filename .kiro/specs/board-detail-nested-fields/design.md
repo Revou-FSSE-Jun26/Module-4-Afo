@@ -221,12 +221,12 @@ same response shape for every other `boards`/`columns`/`cards` endpoint.
    already a real model column read by `columns` (no new computation);
    only the schema change (Change 1) is needed to expose it here.
 
-**File**: `app/blueprints/boards/schema.py` and `.kiro/specs/task-management-backend/design.md`
+**File**: `app/blueprints/boards/schema.py` and `specs/design.md`
 
 **Specific Changes**:
 5. **Update stale docstrings/references**: Beyond the docstring rewrites
    in Changes 1-2, update the `boards` blueprint row in
-   `.kiro/specs/task-management-backend/design.md`'s endpoint table
+   `specs/design.md`'s endpoint table
    (currently "Board detail with Columns/Cards ordered by position
    (R3.3)") to also note that nested Columns/Cards now include their
    `version`/staleness/label/comment fields, so the design doc no longer

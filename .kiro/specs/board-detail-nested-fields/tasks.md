@@ -47,7 +47,7 @@
     - _Requirements: 2.1, 2.2_
 
   - [x] 3.3 Update the stale design-doc reference
-    - In `.kiro/specs/task-management-backend/design.md`, update the `boards` blueprint endpoint table's `GET /api/boards/<board_id>` row to note that nested Columns/Cards now include their `version`/staleness/label/comment fields, per design.md "Fix Implementation" Change 5
+    - In `specs/design.md`, update the `boards` blueprint endpoint table's `GET /api/boards/<board_id>` row to note that nested Columns/Cards now include their `version`/staleness/label/comment fields, per design.md "Fix Implementation" Change 5
     - _Requirements: 2.1, 2.2_
 
   - [x] 3.4 Verify bug condition exploration test now passes

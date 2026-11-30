@@ -1,6 +1,6 @@
 # RevoTask
 
-RevoTask is a Trello-like task management application: users create boards,
+RevoTask is a Kanban-style task management application: users create boards,
 organize work into columns, move cards across columns via drag-and-drop,
 collaborate through comments, labels and attachments, and track the cards
 assigned to them. The backend is a Flask REST API; the frontend is a Next.js
@@ -41,12 +41,13 @@ around Kiro and the Kiro CLI rather than ad-hoc prompting:
    requirement(s) it satisfies.
 3. **Steering guidelines.** Cross-cutting rules that don't belong in any
    single spec — backend conventions, frontend conventions, and the data
-   model — were written as steering documents
-   (`.kiro/specs/steering/backend.md`, `frontend.md`, `data-model.md`,
-   `core.md`) and loaded as standing context for every subsequent
-   generation, so Kiro's output followed the same conventions (response
-   envelope shape, ordering/position strategy, component structure, etc.)
-   across the whole codebase instead of drifting spec to spec.
+   model — were written as steering documents, now published at the root
+   (`guidelines/backend.md`, `frontend.md`, `database.md`; the remaining
+   cross-cutting `core.md` stays at `.kiro/specs/steering/core.md`) and
+   loaded as standing context for every subsequent generation, so Kiro's
+   output followed the same conventions (response envelope shape,
+   ordering/position strategy, component structure, etc.) across the whole
+   codebase instead of drifting spec to spec.
 4. **Code generation and review against guidelines.** Implementation tasks
    were executed one at a time against the relevant spec + steering
    documents. Generated code was reviewed against the steering rules before

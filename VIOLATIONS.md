@@ -1,7 +1,7 @@
 # Guideline Violation Report
 
 This report documents real violations of the project's Kiro steering guidelines
-(`.kiro/specs/steering/frontend.md`, `backend.md`, `data-model.md`) found in
+(`guidelines/frontend.md`, `backend.md`, `database.md`) found in
 AI-generated code during development, each with the exact guideline it broke
 and the fix that was applied. The underlying history for each entry is in the
 corresponding spec's `CHANGELOG.md`.
@@ -71,7 +71,7 @@ Citation format follows the convention `frontend.md` itself defines in
 
 ## 3. Auto-generated foreign key left unnamed, breaking the naming convention
 
-- **Guideline reference**: `data-model.md § 1. Naming Conventions > 5. Index/constraint naming pattern`
+- **Guideline reference**: `database.md § 1. Naming Conventions > 5. Index/constraint naming pattern`
   > Name indexes and constraints by a fixed pattern that encodes their kind and
   > the columns involved: ... `fk_<table>_<column>` for foreign keys ...
 
@@ -83,23 +83,23 @@ Citation format follows the convention `frontend.md` itself defines in
   `downgrade()` fail outright.
 
 - **Fix applied**: Hand-edited the generated migration to explicitly name the
-  constraint `fk_cards_assignee_id_users`, per `data-model.md`'s naming
+  constraint `fk_cards_assignee_id_users`, per `database.md`'s naming
   convention, before applying it.
 
-- **Source**: `.kiro/specs/task-management-backend/CHANGELOG.md` (entry
+- **Source**: `specs/CHANGELOG.md` (entry
   documenting migration `b7f5f39d2bf0`).
 
 ---
 
 ## 4. Missing `deleted_at` on an app-managed table
 
-- **Guideline reference**: `data-model.md § 2. Required Columns`
+- **Guideline reference**: `database.md § 2. Required Columns`
   > Tables requiring soft deletion must include `deleted_at` as a nullable
-  > timestamp. Distinguish soft deletion from archiving — a Trello-style
+  > timestamp. Distinguish soft deletion from archiving — a board-app-style
   > "archive this board/card" action ... must use its own `archived_at`
   > nullable timestamp.
 
-- **Violation found**: `data-model.md`'s own "Required Columns" rationale
+- **Violation found**: `database.md`'s own "Required Columns" rationale
   names `boards` and `cards` as this app's archivable entities, implying an
   `archived_at` column on `cards`. `app/models/card.py` had neither
   `archived_at` nor `deleted_at` — archiving/soft-deletion for Cards was never
@@ -116,14 +116,14 @@ Citation format follows the convention `frontend.md` itself defines in
   `card_service.delete_card` still hard-deletes the row (`db.session.delete`)
   — nothing sets `deleted_at` anywhere, so it is always `NULL` in the running
   app; the read-side filters are inert until a soft-delete code path exists.
-  Separately, the violation's own wording above reads `data-model.md`'s
+  Separately, the violation's own wording above reads `database.md`'s
   rationale as implying `archived_at` (a reversible *archive* action), not
   `deleted_at` (permanent soft-deletion) — this fix added only the latter,
   per the user's explicit instruction. No `archived_at` column, archive
   endpoint, or archiving behavior exists for Cards (or Boards), and
   requirements.md defines no archiving requirement for either.
 
-- **Source**: `.kiro/specs/task-management-backend/CHANGELOG.md`, V23.
+- **Source**: `specs/CHANGELOG.md`, V23.
 
 ---
 
@@ -154,5 +154,5 @@ Citation format follows the convention `frontend.md` itself defines in
   update to `frontend/hooks/useAuth.ts` (and both specs' design.md/tasks.md/
   CHANGELOG.md) to keep the live app and documentation consistent.
 
-- **Source**: `.kiro/specs/task-management-backend/CHANGELOG.md`, V24;
+- **Source**: `specs/CHANGELOG.md`, V24;
   `.kiro/specs/task-management-frontend/CHANGELOG.md`, V25.

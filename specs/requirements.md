@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This document defines the requirements for the backend API of a Trello-like task management application. The backend exposes a REST API that allows users to register and authenticate, create and manage boards, organize work into ordered columns and cards, collaborate through board membership roles, and enrich cards with labels, comments, and attachments. These requirements describe observable API behavior; implementation details (frameworks, schema layout, file structure) are defined separately in the approved backend architecture guidelines.
+This document defines the requirements for the backend API of a Kanban-style task management application. The backend exposes a REST API that allows users to register and authenticate, create and manage boards, organize work into ordered columns and cards, collaborate through board membership roles, and enrich cards with labels, comments, and attachments. These requirements describe observable API behavior; implementation details (frameworks, schema layout, file structure) are defined separately in the approved backend architecture guidelines.
 
 ## Glossary
 

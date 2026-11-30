@@ -6,7 +6,7 @@
  * `useCardItem` (`frontend.md` Component Structure #6).
  *
  * Shows each assigned Label as a compact colored bar above the title
- * (Trello's board-view Label style — color only, no name, so it stays
+ * (a compact board-view Label style — color only, no name, so it stays
  * legible at this card's width), resolved from `BoardContext`'s `labels`
  * by `card.label_ids`. `CardDetailView` renders the same set as full
  * name+color chips instead, since it has room to.
