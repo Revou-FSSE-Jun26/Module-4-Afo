@@ -62,6 +62,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link href="/" className="shrink-0 text-lg font-semibold text-foreground">
                 RevoTask
               </Link>
+              <div className="order-last w-full min-w-0 md:order-none md:w-auto md:max-w-md md:flex-1">
+                <SearchBar />
+              </div>
               <div className="ml-auto flex shrink-0 items-center gap-2">
                 <NotificationBell />
                 <UserMenu name={user.name}>
@@ -81,13 +84,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   Log out
                 </BaseButton>
               </div>
-              <div className="order-last w-full min-w-0 md:order-none md:w-auto md:max-w-md md:flex-1">
-                <SearchBar />
-              </div>
             </header>
-            <div className="flex flex-1">
+            <div className="flex flex-1 overflow-x-auto">
               <BoardSidebar />
-              <main className="min-w-0 flex-1">{children}</main>
+              <main className="min-w-[320px] flex-1">{children}</main>
             </div>
             <BaseModal isOpen={isChangePasswordOpen} onClose={closeChangePassword} title="Reset Password">
               <ChangePasswordForm onSuccess={closeChangePassword} />

@@ -126,7 +126,7 @@ export function BoardSidebar() {
   return (
     <>
       <aside
-        className={`flex shrink-0 flex-col gap-4 overflow-y-auto border-r border-border bg-background p-4 transition-[width] duration-200 ease-out ${
+        className={`sticky left-0 z-10 flex shrink-0 flex-col gap-4 overflow-y-auto border-r border-border bg-background p-4 transition-[width] duration-200 ease-out ${
           isOpen ? "w-64" : "w-[52px] items-center px-2"
         }`}
       >
