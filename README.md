@@ -159,6 +159,9 @@ separate projects from this same repo), Supabase (managed PostgreSQL)
 
 ### Backend (Flask API)
 
+**Prerequisite:** PostgreSQL 18+ (the schema uses `uuidv7()` as the
+primary-key default).
+
 ```bash
 git clone <this-repo-url>
 cd RevoTask
