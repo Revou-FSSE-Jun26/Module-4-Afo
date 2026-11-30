@@ -388,3 +388,59 @@
 - Affected design: none in substance — same wording-only change in design.md's opening paragraph.
 - Affected implementation: `frontend/app/layout.tsx` (page metadata `description` string, user-visible), plus doc-comment wording in `CardLabelPicker.tsx`, `CardItem.tsx`, `useCardLabelPicker.ts` (comments only, no behavior change).
 - Affected tasks: none.
+
+## Before/Prompt/After Examples (Prompt Refinement Log)
+
+The Changes/Reason/Impact entries above are version logs — what changed and why — but
+they don't show the AI's initial output next to the prompt that refined it. This section
+picks out six significant rounds and restates each as Before (Kiro's draft) / Prompt (the
+refinement instruction) / After (the resulting final state), without altering the original
+entries above. Each heading cites the CHANGELOG version(s) it's drawn from.
+
+### R3 — Card order type (V23)
+
+**Before (Kiro draft):** `position NUMERIC(20, 10)` — `Card.position`, bisection arithmetic in `Decimal`.
+
+**Prompt:** "Rename `position` to `order` and change the type to `FLOAT` per the FLOAT order strategy in the brief; keep `BoardColumn.position` untouched."
+
+**After:** `order = db.Column(db.Float, nullable=False)` — `Card.order`, bisection arithmetic in `float`; migration `51f090a91652` renames the column and type in place, preserving existing values instead of dropping and recreating it.
+
+### Blueprint structure — `auth/` (V24)
+
+**Before (Kiro draft):** register/login lived as a second set of routes inside `app/blueprints/users/routes.py`, sharing that file with `change_password`.
+
+**Prompt:** "Move register/login into their own `app/blueprints/auth/` (`routes.py`, `service.py`, `schema.py`) and register `auth_bp` with `url_prefix=\"/api/auth\"`; keep `users_bp`/`profile_bp` together under `/api/users`."
+
+**After:** new `app/blueprints/auth/{routes,service,schema}.py` holding `register_user`/`login_user`; `app/__init__.py` registers `auth_bp` at `/api/auth` and re-registers `users_bp` at `/api/users` (moving `change_password` from `PATCH /api/auth/password` to `PATCH /api/users/password`).
+
+### R2 — Authentication token format (V4)
+
+**Before (Kiro draft):** `itsdangerous.URLSafeTimedSerializer`-signed opaque token; expiry tracked only by a separately-computed estimate on the frontend.
+
+**Prompt:** "Switch to a JWT so the frontend can read the token's own expiry from the standard `exp` claim instead of computing it separately."
+
+**After:** `jwt.encode`/`jwt.decode` (PyJWT, HS256) issuing `sub`/`iat`/`exp` claims in `app/extensions.py`; `requirements.txt` swaps `itsdangerous==2.2.0` for `PyJWT==2.15.1`.
+
+### Project wording — no third-party product names (V26)
+
+**Before (Kiro draft):** `"Trello-like task management application"` (requirements.md, design.md, README.md, guidelines docs, a few frontend code comments).
+
+**Prompt:** "Don't name other apps/products in the project's files — replace every Trello/Pinterest mention with generic descriptive wording."
+
+**After:** `"Kanban-style task management application"`, with `"Trello-style archive action"` / `"a Trello list"` in `guidelines/*.md` reworded generically; `Kiro` itself left alone as the project's own credited tool.
+
+### R17.12-17.13 — Notification list pagination (V19 → V22)
+
+**Before (Kiro draft):** `GET /api/notifications` returns a bare JSON array of every Notification, unpaginated, with no `page`/`per_page` query parameters.
+
+**Prompt:** "The brief asks `GET /api/notifications` to return paginated notifications using `page`/`per_page` query parameters — close this gap in the spec, then implement it."
+
+**After:** `NotificationListQuerySchema` (`page`, `per_page`, max 100) and `list_notifications(user, page, per_page)` returning `(items, total)`; the route now returns `{"items": [...], "pagination": {"page", "per_page", "total", "total_pages"}}`.
+
+### Analytics — resolve-before-authorize ordering (V17)
+
+**Before (Kiro draft):** design.md's `set_done_column` pseudocode called `require_role(...)` before resolving the target Column — the opposite of the function's own surrounding prose.
+
+**Prompt:** "Match Requirement 12.2's 'not-found before authorization' ordering, like every other mutating service already does."
+
+**After:** `set_done_column` resolves the Column first (404 if missing), then calls `require_role`; both the code and design.md's pseudocode corrected to this order.
