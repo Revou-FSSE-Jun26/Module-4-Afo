@@ -7,6 +7,48 @@ assigned to them. The backend is a Flask REST API; the frontend is a Next.js
 application that consumes it. The project was built end-to-end through a
 spec-driven, AI-assisted workflow using [Kiro](https://kiro.dev).
 
+## Project brief
+
+### User roles
+
+Every Board has its own membership roles, stored as a `board_role` enum on
+`BoardMembership` (`app/models/board_membership.py`: `owner`, `member`,
+`viewer`) and enforced by the shared `require_role` hierarchy helper
+(`app/authorization.py`, ranked `owner > member > viewer`):
+
+- **Owner** — granted automatically to the User who creates a Board. Can
+  rename or delete the Board, invite/remove members and change their Roles,
+  and do everything a Member can. A Board always keeps at least one Owner:
+  removing or demoting the sole remaining Owner is rejected.
+- **Member** — can create, edit, move, and delete Columns, Cards, Labels,
+  Comments, and Attachments on Boards they belong to, and view the member
+  list.
+- **Viewer** — read-only access to a Board's Columns, Cards, Labels,
+  Comments, and Attachments; any create/update/delete request is rejected
+  with a forbidden error.
+
+### Non-functional requirements
+
+**Security**
+- Passwords are never stored in plaintext — `generate_password_hash` /
+  `check_password_hash` (Werkzeug) hash and verify credentials
+  (`app/blueprints/auth/service.py`).
+- Authentication uses a signed JWT with a 24-hour expiry
+  (`TOKEN_MAX_AGE_SECONDS = 86400`, `app/extensions.py`); PyJWT rejects the
+  token once its `exp` claim has passed.
+- Cross-origin requests are restricted to an explicit allow-list via the
+  `CORS_ORIGINS` environment variable (`app/config.py`, `app/__init__.py`),
+  not a wildcard.
+
+**Usability**
+- The frontend is mobile-first: Tailwind base classes target the mobile
+  layout first, with `md:`/`lg:` prefixes layering on tablet/desktop
+  adjustments (`guidelines/frontend.md` § Styling Standards > 4). The
+  Dashboard and Board Detail pages stay usable down to a 390px mobile
+  viewport (see Screenshots below), including a header fix so the Search
+  Bar wraps to its own full-width row below `md` instead of being squeezed
+  into an unusably narrow box.
+
 ## Live deployment
 
 | Service | URL | Notes |
