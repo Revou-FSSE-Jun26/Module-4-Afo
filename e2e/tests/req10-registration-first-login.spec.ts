@@ -44,3 +44,20 @@ base("a new visitor registers and lands on the Board Dashboard without a separat
   await expect(page).toHaveURL("/");
   await expect(page.getByTestId("account-menu-button")).toBeVisible();
 });
+
+base("invalid credentials show an error and leave the visitor on the login page", async ({
+  page,
+}) => {
+  // A freshly generated, never-registered email — this only needs *some*
+  // email the backend doesn't recognize, not a wrong password for a real
+  // account, and generating one keeps this test independent of any
+  // seeded Test User (`AuthenticationFailedException` covers both an
+  // unknown email and a wrong password identically, `app/exceptions.py`).
+  await page.goto("/login");
+  await page.getByTestId("login-email-input").fill(uniqueEmail());
+  await page.getByTestId("login-password-input").fill("WrongPassword123!");
+  await page.getByTestId("login-submit-button").click();
+
+  await expect(page.getByTestId("login-form-error")).toHaveText("Incorrect email or password.");
+  await expect(page).toHaveURL("/login");
+});
