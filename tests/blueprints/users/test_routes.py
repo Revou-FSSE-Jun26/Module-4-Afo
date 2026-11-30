@@ -1,11 +1,13 @@
 """Integration tests for `app/blueprints/users/routes.py` (Auth_Service).
 
-Exercises `PATCH /api/auth/password` and `GET`/`PATCH /api/users/me`
+Exercises `PATCH /api/users/password` and `GET`/`PATCH /api/users/me`
 end-to-end through `app.test_client()`. See tasks.md's password-change
 and User Profile (Task 32) tasks, and requirements.md Requirement 15
 (Password Change) and Requirement 21 (User Profile Management).
-`register`/`login` have no dedicated route tests of their own yet (out of
-scope for this addition).
+`register`/`login` now live in `app/blueprints/auth/routes.py` (Task 38)
+and still have no dedicated route tests of their own (out of scope for
+this addition) — they're only exercised indirectly below, via
+`/api/auth/login` calls that verify a password change took effect.
 """
 
 from app.extensions import generate_token
@@ -38,7 +40,7 @@ def test_change_password_success_updates_hash_and_returns_user(app, session):
     client = app.test_client()
 
     response = client.patch(
-        "/api/auth/password",
+        "/api/users/password",
         json={"current_password": _ORIGINAL_PASSWORD, "new_password": "brand-new-password-456"},
         headers=_auth_headers(user),
     )
@@ -67,7 +69,7 @@ def test_change_password_wrong_current_password_returns_401_and_leaves_hash_unch
     client = app.test_client()
 
     response = client.patch(
-        "/api/auth/password",
+        "/api/users/password",
         json={"current_password": "not-the-real-password", "new_password": "brand-new-password-456"},
         headers=_auth_headers(user),
     )
@@ -87,7 +89,7 @@ def test_change_password_missing_fields_returns_validation_error(app, session):
     client = app.test_client()
 
     response = client.patch(
-        "/api/auth/password",
+        "/api/users/password",
         json={},
         headers=_auth_headers(user),
     )
@@ -104,7 +106,7 @@ def test_change_password_new_password_too_short_returns_validation_error(app, se
     client = app.test_client()
 
     response = client.patch(
-        "/api/auth/password",
+        "/api/users/password",
         json={"current_password": _ORIGINAL_PASSWORD, "new_password": "short"},
         headers=_auth_headers(user),
     )
@@ -118,7 +120,7 @@ def test_change_password_without_token_returns_401(app, session):
     client = app.test_client()
 
     response = client.patch(
-        "/api/auth/password",
+        "/api/users/password",
         json={"current_password": _ORIGINAL_PASSWORD, "new_password": "brand-new-password-456"},
     )
 

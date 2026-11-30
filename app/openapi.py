@@ -34,6 +34,8 @@ from app.blueprints.attachments.routes import (
     list_attachments,
 )
 from app.blueprints.attachments.schema import AddAttachmentSchema, AttachmentResponseSchema
+from app.blueprints.auth.routes import login, register
+from app.blueprints.auth.schema import LoginSchema, RegisterSchema
 from app.blueprints.boards.routes import create_board, delete_board, get_board, list_boards, update_board
 from app.blueprints.boards.schema import (
     BoardDetailResponseSchema,
@@ -89,13 +91,8 @@ from app.blueprints.notifications.routes import list_notifications, mark_all_rea
 from app.blueprints.notifications.schema import NotificationResponseSchema
 from app.blueprints.search.routes import search
 from app.blueprints.search.schema import SearchResultSchema
-from app.blueprints.users.routes import get_profile, login, register, update_profile
-from app.blueprints.users.schema import (
-    LoginSchema,
-    RegisterSchema,
-    UpdateProfileSchema,
-    UserResponseSchema,
-)
+from app.blueprints.users.routes import get_profile, update_profile
+from app.blueprints.users.schema import UpdateProfileSchema, UserResponseSchema
 
 #: Every top-level input/output Marshmallow schema class across the 8
 #: blueprints, registered into `spec.components.schemas` under its own
@@ -144,7 +141,7 @@ _SCHEMAS = [
 #: carries the YAML operation block (`---` onward) that
 #: `apispec_webframeworks.flask.FlaskPlugin` reads via `spec.path(view=...)`.
 _VIEWS = [
-    # users blueprint (Auth_Service) -- the only two public routes.
+    # auth blueprint (Auth_Service) -- the only two public routes.
     register,
     login,
     # profile_bp (Auth_Service, GET/PATCH /api/users/me).

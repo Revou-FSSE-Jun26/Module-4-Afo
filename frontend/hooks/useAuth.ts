@@ -7,7 +7,7 @@
  * `register`/`login`/`changePassword`/`updateProfile` request functions
  * that talk to the backend's `users` blueprint (Auth_Service —
  * `POST /api/auth/register`, `POST /api/auth/login`,
- * `PATCH /api/auth/password`, `PATCH /api/users/me`) and establish the
+ * `PATCH /api/users/password`, `PATCH /api/users/me`) and establish the
  * Session via `AuthContext`'s `login()` primitive (Task 1.7) on
  * register/login success, or update it via `updateUser()` on a
  * successful profile update (Requirement 26.2).
@@ -96,7 +96,7 @@ export function useAuth() {
    * page's hardcoded message (see `utils/errorMessages.ts`).
    */
   async function changePassword(data: ChangePasswordData): Promise<User> {
-    return apiRequest<User>("/api/auth/password", {
+    return apiRequest<User>("/api/users/password", {
       method: "PATCH",
       token,
       body: data,

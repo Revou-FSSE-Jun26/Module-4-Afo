@@ -124,3 +124,35 @@ Citation format follows the convention `frontend.md` itself defines in
   requirements.md defines no archiving requirement for either.
 
 - **Source**: `.kiro/specs/task-management-backend/CHANGELOG.md`, V23.
+
+---
+
+## 5. Registration/login left inside the `users` feature directory instead of their own Blueprint
+
+- **Guideline reference**: `backend.md § 1. Blueprint Structure`
+  > Organize each feature as an independent Blueprint under
+  > `app/blueprints/<feature>/`, containing `routes.py`, `service.py`, and
+  > `schema.py`.
+
+- **Violation found**: `app/blueprints/users/` held two distinct concerns in
+  one feature directory: `register`/`login` (issuing a token/identity —
+  Requirements 1, 2) alongside `change_password`/profile (managing an
+  already-authenticated User's own account — Requirements 15, 21). There was
+  no `app/blueprints/auth/` at all, despite registration/login being a
+  separate concern from the rest of `users`.
+
+- **Fix applied**: Created `app/blueprints/auth/` (`routes.py`, `service.py`,
+  `schema.py`) holding `register_user`/`login_user`, `RegisterSchema`/
+  `LoginSchema`, and the `POST /register`/`POST /login` routes, moved
+  unchanged out of `users/`. Registered the new `auth_bp` at
+  `url_prefix="/api/auth"` in `app/__init__.py`; `register`/`login` keep the
+  same `/api/auth/register`/`/api/auth/login` paths. Per the user's explicit
+  instruction that `users_bp`/`profile_bp` both belong under `/api/users`,
+  `users_bp`'s own registration moved from `url_prefix="/api/auth"` to
+  `url_prefix="/api/users"`, so `change_password` moved from
+  `PATCH /api/auth/password` to `PATCH /api/users/password` — with a paired
+  update to `frontend/hooks/useAuth.ts` (and both specs' design.md/tasks.md/
+  CHANGELOG.md) to keep the live app and documentation consistent.
+
+- **Source**: `.kiro/specs/task-management-backend/CHANGELOG.md`, V24;
+  `.kiro/specs/task-management-frontend/CHANGELOG.md`, V25.

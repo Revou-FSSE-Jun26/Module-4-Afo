@@ -733,6 +733,28 @@ not-found precedence) are implemented in a final cross-cutting section.
   - Ensure all tests pass, ask the user if questions arise.
   - Resolved 2026-11-27: full suite (139 tests — the pre-existing 118 plus 9 new `tests/blueprints/users/test_routes.py` profile tests, 7 new `tests/blueprints/notifications/test_routes.py` pagination tests, and 5 new `tests/blueprints/cards/test_routes.py` My Tasks tests) passes. `/api/users/me` (get, patch) and `/api/cards/mine` (get) confirmed registered on the live app factory and documented in `/api/openapi.json`; `GET /api/notifications` confirmed returning the new `items`/`pagination` envelope. No migration was needed for Tasks 32/34/36 — none of the three add a database column.
 
+- [x] 38. Split the `auth` blueprint out of `users` (Requirements 1, 2)
+  - [x] 38.1 Create `app/blueprints/auth/` and move registration/login
+    - New `app/blueprints/auth/__init__.py` (empty, matching every other blueprint package). `app/blueprints/auth/schema.py`: `RegisterSchema`/`LoginSchema` moved from `app/blueprints/users/schema.py` unchanged. `app/blueprints/auth/service.py`: `register_user`/`login_user` moved from `app/blueprints/users/service.py` unchanged. `app/blueprints/auth/routes.py`: new `auth_bp = Blueprint("auth", __name__)` with `@auth_bp.post("/register")`/`@auth_bp.post("/login")` moved from `users_bp`, both dumping with `UserResponseSchema` imported from `app.blueprints.users.schema` — the canonical User-representation schema stays defined once there, next to `get_profile`/`update_profile`, per `cards/schema.py`'s existing precedent of importing `boards/schema.py`'s `CardSummarySchema` across blueprints
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4_
+    - _Design: `auth` blueprint — Auth_Service_
+    - Resolved 2026-11-30: implemented exactly as designed.
+
+  - [x] 38.2 Move `PATCH /password` to the `/api/users` prefix; register `auth_bp`
+    - `app/blueprints/users/routes.py`: `register`/`login` removed; `users_bp` now only serves `change_password`. `app/__init__.py`: import and register the new `auth_bp` at `url_prefix="/api/auth"`, and change `users_bp`'s own registration from `url_prefix="/api/auth"` to `url_prefix="/api/users"` — so `change_password` moves from `PATCH /api/auth/password` to `PATCH /api/users/password`, per the user's explicit instruction that `users_bp`/`profile_bp` both belong under `/api/users`. `app/openapi.py`: `register`/`login` imported from `app.blueprints.auth.routes` instead of `app.blueprints.users.routes`; `RegisterSchema`/`LoginSchema` imported from `app.blueprints.auth.schema`
+    - _Requirements: 1.1, 2.1, 15.1_
+    - _Design: `auth` blueprint — Auth_Service; `users` blueprint — Auth_Service_
+    - Resolved 2026-11-30: implemented exactly as designed. Also updated `frontend/hooks/useAuth.ts`'s `changePassword` call from `/api/auth/password` to `/api/users/password`, since the frontend is a live consumer of this endpoint — see `task-management-frontend`'s own CHANGELOG for the paired frontend-side entry.
+
+  - [x] 38.3 Update tests for the new blueprint split
+    - `tests/blueprints/users/test_routes.py`: every `PATCH "/api/auth/password"` call updated to `PATCH "/api/users/password"`; module docstring updated to describe the new `auth`/`users` split. No dedicated route tests existed for `register`/`login` before this round (out of scope, unchanged by this split), so none needed moving.
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 15.1, 15.2, 15.3, 15.4, 15.5_
+    - Resolved 2026-11-30: full suite passes (see Task 39).
+
+- [x] 39. Checkpoint - ensure the `auth`/`users` blueprint split integrates with existing authorization and the full test suite
+  - Ensure all tests pass, ask the user if questions arise.
+  - Resolved 2026-11-30: full suite (145 tests, unchanged in count — this round moves and renames routes, it adds no new tests) passes. `POST /api/auth/register`, `POST /api/auth/login`, and `PATCH /api/users/password` confirmed registered on the live app factory and documented in `/api/openapi.json`.
+
 ## Notes
 
 - Tasks marked with `*` are optional (tests) and can be skipped for a faster MVP; core implementation tasks are never marked optional.
@@ -746,6 +768,7 @@ not-found precedence) are implemented in a final cross-cutting section.
 - Task 32 (User Profile) implements Requirement 21, added directly to requirements.md/design.md/tasks.md in one round (CHANGELOG V18), the same single-round shape Requirement 15 (Password Change) used rather than Requirement 20's two-step split.
 - Task 34 (Notification List Pagination) implements Requirements 17.12-17.13, added to the existing Requirement 17 directly in requirements.md/design.md/tasks.md in one round (CHANGELOG V19) — an extension of an already-implemented blueprint (Task 24), so it gets its own new task number rather than being inserted into Task 24's now-completed subtasks, the same pattern Task 28 used for Requirement 3.10 against the already-completed Task 8.
 - Task 36 (My Tasks Listing) implements Requirement 22, added directly to requirements.md/design.md/tasks.md in one round (CHANGELOG V20). It extends the `cards` blueprint (Task 13) with a second Blueprint object (`my_cards_bp`) rather than a new feature directory, the same pattern Task 32 (`profile_bp`) used inside `users/`.
+- Task 38 (split `auth` out of `users`) is a file-structure change per `backend.md` §1 (VIOLATIONS.md's `auth`/`users` entry), added and resolved in the same round (CHANGELOG V24) — no requirements.md change, since requirements.md's Introduction explicitly excludes file structure from its scope. It moves `register_user`/`login_user` (Task 6) into a new `app/blueprints/auth/` directory and relocates `change_password` (Task 21) from `/api/auth/password` to `/api/users/password`, with a paired frontend change (`task-management-frontend` CHANGELOG) to keep the live app working.
 
 ## Task Dependency Graph
 
@@ -815,7 +838,11 @@ not-found precedence) are implemented in a final cross-cutting section.
     { "id": 60, "tasks": ["36.2"] },
     { "id": 61, "tasks": ["36.3"] },
     { "id": 62, "tasks": ["36.4"] },
-    { "id": 63, "tasks": ["37"] }
+    { "id": 63, "tasks": ["37"] },
+    { "id": 64, "tasks": ["38.1"] },
+    { "id": 65, "tasks": ["38.2"] },
+    { "id": 66, "tasks": ["38.3"] },
+    { "id": 67, "tasks": ["39"] }
   ]
 }
 ```

@@ -1,74 +1,23 @@
-"""Auth_Service: registration, login, password change, and profile
-view/update (Requirements 1, 2, 15, 21).
+"""Auth_Service: password change and profile view/update (Requirements
+15, 21).
 
 See design.md "`users` blueprint — Auth_Service" and requirements.md
-Requirement 1 (User Registration), Requirement 2 (User Authentication),
-Requirement 15 (Password Change), and Requirement 21 (User Profile
-Management).
+Requirement 15 (Password Change) and Requirement 21 (User Profile
+Management). `register_user`/`login_user` live in
+`app/blueprints/auth/service.py`.
 
 `User.email` is a Postgres `CITEXT` column (see
 `migrations/versions/8e1c8f0c683f_create_users_table.py`), so a plain
 equality comparison on `email` is already case-insensitive at the
-database level — no `func.lower()`/`ilike` needed for R1.2/R2.1.
+database level — no `func.lower()`/`ilike` needed for R21.3.
 """
 
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.exceptions import (
-    AuthenticationFailedException,
-    EmailAlreadyRegisteredException,
-    IncorrectPasswordException,
-)
-from app.extensions import db, generate_token
+from app.exceptions import EmailAlreadyRegisteredException, IncorrectPasswordException
+from app.extensions import db
 from app.models.user import User
-
-
-def register_user(data):
-    """Create a User from a `RegisterSchema`-validated dict.
-
-    Raises `EmailAlreadyRegisteredException` if `data["email"]` matches
-    an existing User under case-insensitive comparison (R1.2). Otherwise
-    hashes `data["password"]` (never persisted/returned in plaintext)
-    and creates the User (R1.1, R1.4).
-
-    The upfront check is racy: two concurrent registrations for the same
-    address can both pass it before either commits. The unique index on
-    `email` catches that at commit time as an `IntegrityError`, which is
-    mapped to the same exception instead of surfacing as a 500.
-    """
-    existing = db.session.query(User).filter(User.email == data["email"]).first()
-    if existing is not None:
-        raise EmailAlreadyRegisteredException()
-
-    user = User(
-        email=data["email"],
-        password_hash=generate_password_hash(data["password"]),
-        name=data["name"],
-    )
-    db.session.add(user)
-    try:
-        db.session.commit()
-    except IntegrityError:
-        db.session.rollback()
-        raise EmailAlreadyRegisteredException()
-    return user
-
-
-def login_user(data):
-    """Authenticate a `LoginSchema`-validated dict and issue a token.
-
-    Raises `AuthenticationFailedException` uniformly whether `data["email"]`
-    matches no User or `data["password"]` is wrong for the matched User,
-    never revealing which (R2.4). On success returns a `(user, token)` pair
-    where `token` is issued by `generate_token` (R2.1, R2.2).
-    """
-    user = db.session.query(User).filter(User.email == data["email"]).first()
-    if user is None or not check_password_hash(user.password_hash, data["password"]):
-        raise AuthenticationFailedException()
-
-    token = generate_token(user.id)
-    return user, token
 
 
 def change_password(user, data):
@@ -108,7 +57,7 @@ def update_profile(user, data):
     unchanged alongside a new `name` is never a conflict. Never reads or
     writes `password_hash` (R21.5).
 
-    The upfront check is racy the same way `register_user`'s is: the
+    The upfront check is racy the same way `auth_service.register_user`'s is: the
     unique index on `email` catches a concurrent duplicate at commit time
     as an `IntegrityError`, mapped to the same exception rather than a 500.
     """

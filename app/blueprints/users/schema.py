@@ -1,9 +1,10 @@
 """Marshmallow schemas for the `users` blueprint (Auth_Service).
 
 See design.md "`users` blueprint — Auth_Service" and requirements.md
-Requirement 1 (User Registration), Requirement 2 (User Authentication),
-Requirement 15 (Password Change), and Requirement 21 (User Profile
-Management).
+Requirement 15 (Password Change) and Requirement 21 (User Profile
+Management). `RegisterSchema`/`LoginSchema` live in
+`app/blueprints/auth/schema.py`; `UserResponseSchema` below stays here as
+the canonical User-representation schema, imported by `auth/routes.py`.
 """
 
 from marshmallow import Schema, ValidationError, fields, validate
@@ -15,44 +16,6 @@ def _not_blank(value: str) -> None:
         raise ValidationError("Field may not be empty or whitespace-only.")
 
 
-class RegisterSchema(Schema):
-    """Validates a registration request body.
-
-    Validates: Requirements 1.1, 1.3
-    """
-
-    email = fields.String(
-        required=True,
-        validate=[validate.Length(min=1, max=254), validate.Email()],
-    )
-    password = fields.String(
-        required=True,
-        load_only=True,
-        validate=validate.Length(min=8, max=128),
-    )
-    name = fields.String(
-        required=True,
-        validate=[validate.Length(min=1, max=100), _not_blank],
-    )
-
-
-class LoginSchema(Schema):
-    """Validates a login request body.
-
-    Validates: Requirements 2.3
-    """
-
-    email = fields.String(
-        required=True,
-        validate=validate.Email(),
-    )
-    password = fields.String(
-        required=True,
-        load_only=True,
-        validate=validate.Length(min=1),
-    )
-
-
 class ChangePasswordSchema(Schema):
     """Validates a password change request body.
 
@@ -60,7 +23,7 @@ class ChangePasswordSchema(Schema):
     the authenticated User's stored hash by `user_service.change_password`
     (data-dependent, R15.2), not here; this schema only validates shape
     (both fields present, `new_password` 8-128 chars, matching
-    `RegisterSchema.password`'s bound).
+    `auth.schema.RegisterSchema.password`'s bound).
     """
 
     current_password = fields.String(
@@ -81,7 +44,7 @@ class UpdateProfileSchema(Schema):
     Validates: Requirement 21.4. Both `name` and `email` are required —
     a full-replace update, the same convention Board rename (R3.5) and
     Label rename (R9.11) already use — with bounds matching
-    `RegisterSchema` (R21.2). Whether `email` collides with a different
+    `auth.schema.RegisterSchema` (R21.2). Whether `email` collides with a different
     User's email is a data-dependent check performed by
     `user_service.update_profile`, not here (R21.3).
     """

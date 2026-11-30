@@ -32,8 +32,12 @@ Following `backend.md` Section 1, each feature is an independent Blueprint under
 ```text
 app/
   blueprints/
-    users/          # Requirements 1, 2, 15, 21 — registration, login, password change, profile (Auth_Service)
-      routes.py     # users_bp (/api/auth) + profile_bp (/api/users)
+    auth/           # Requirements 1, 2 — registration, login, token issuance (Auth_Service)
+      routes.py     # auth_bp (/api/auth)
+      service.py
+      schema.py
+    users/          # Requirements 15, 21 — password change, profile (Auth_Service)
+      routes.py     # users_bp (/api/users) + profile_bp (/api/users)
       service.py
       schema.py
     boards/         # Requirement 3 (Board_Service)
@@ -133,23 +137,32 @@ def require_role(user, board_id, minimum_role) -> BoardMembership:
 
 Every mutating service method loads the target resource first (raising a not-found exception if it, or its stated parent/board in the path, doesn't match — Requirement 12.2), then calls `require_role` with the operation's minimum role, and only then executes the mutation. This ordering — not-found before authorization — is Requirement 12.2's explicit rule and is enforced by always resolving the resource row before calling `require_role`.
 
-### `users` blueprint — Auth_Service (Requirements 1, 2, 15, 21)
+### `auth` blueprint — Auth_Service (Requirements 1, 2)
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | POST | `/api/auth/register` | public | Create a User (R1) |
 | POST | `/api/auth/login` | public | Issue a token (R2) |
-| PATCH | `/api/auth/password` | token | Change the authenticated User's password (R15) |
+
+Service responsibilities: hash passwords (never persist or return plaintext), enforce case-insensitive email uniqueness, issue and validate a JWT with a 24-hour expiry, and return a uniform authentication error for both "unknown email" and "wrong password" (R2.4). `register_user`/`login_user` live in `app/blueprints/auth/service.py`; `RegisterSchema`/`LoginSchema` in `app/blueprints/auth/schema.py`. Both routes dump their response with `UserResponseSchema`, imported from `app.blueprints.users.schema` — the canonical User-representation schema stays defined once, alongside `get_profile`/`update_profile` which also dump with it, rather than duplicated per blueprint; this is the same cross-blueprint schema-import shape `cards/schema.py` already uses for `boards/schema.py`'s `CardSummarySchema`.
+
+**Authentication token format.** Per `backend.md` Section 4, the token returned by `POST /api/auth/login` is a JWT (RFC 7519), signed with HS256 using the app's `SECRET_KEY`. Its payload carries the registered `sub` claim (the authenticated User's id, as a string) and the registered `iat`/`exp` claims, with `exp` set to 24 hours (`TOKEN_MAX_AGE_SECONDS = 86400`) after `iat` (R2.2). `app/extensions.py`'s `generate_token`/`verify_token` wrap `jwt.encode`/`jwt.decode`; `verify_token` lets PyJWT's own `exp` check reject an expired token inside `decode()`, catching `jwt.PyJWTError` (the base class covering an invalid signature, malformed token, or expired `exp`) and raising `AuthenticationRequiredException` uniformly for all three cases (R2.6). The token is opaque to the route layer beyond its `sub` claim: `token_required` decodes it, loads the matching `User` by id, and rejects the request if no such `User` exists, before `g.current_user` is set.
+
+### `users` blueprint — Auth_Service (Requirements 15, 21)
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| PATCH | `/api/users/password` | token | Change the authenticated User's password (R15) |
 | GET | `/api/users/me` | token | Return the authenticated User's own profile (R21.1) |
 | PATCH | `/api/users/me` | token | Update the authenticated User's name and email (R21.2) |
 
-Service responsibilities: hash passwords (never persist or return plaintext), enforce case-insensitive email uniqueness, issue and validate a JWT with a 24-hour expiry, and return a uniform authentication error for both "unknown email" and "wrong password" (R2.4). `change_password` verifies `current_password` against the authenticated User's stored hash (raising `IncorrectPasswordException` — same `AUTHENTICATION_FAILED` code as a failed login, distinct message — on mismatch, R15.2) before hashing and persisting `new_password` (R15.1, R15.5); `g.current_user` (set by `@token_required`) identifies which User's password changes, so the request body carries no user id.
+`change_password` verifies `current_password` against the authenticated User's stored hash (raising `IncorrectPasswordException` — same `AUTHENTICATION_FAILED` code as a failed login, distinct message — on mismatch, R15.2) before hashing and persisting `new_password` (R15.1, R15.5); `g.current_user` (set by `@token_required`) identifies which User's password changes, so the request body carries no user id.
 
 **Profile (R21).** `get_profile(user)` is a pass-through (`g.current_user` already is the full `User` row; the route dumps it with the existing `UserResponseSchema`, R21.1). `update_profile(user, data)` applies `data["name"]` and `data["email"]` directly — both required, a full-replace update, the same convention Board rename (R3.5) and Label rename (R9.11) already use rather than a partial patch — re-checking case-insensitive email uniqueness against every other User before committing (`User.email != user.email` guard plus the query, so re-submitting the User's own current email is never a conflict), and raising `EmailAlreadyRegisteredException` on a match (R21.3); it never reads or writes `password_hash` (R21.5).
 
-`GET`/`PATCH /api/users/me` are served by a second `Blueprint` object (`profile_bp`), defined alongside `users_bp` in `app/blueprints/users/routes.py` and registered at `url_prefix="/api/users"` — distinct from `users_bp`'s own `/api/auth` prefix, since one `Blueprint` registration has exactly one prefix and the two route groups need different ones. This still keeps the feature in a single `app/blueprints/users/` directory (`get_profile`/`update_profile` live in the existing `service.py`, next to `register_user`/`login_user`/`change_password`, since all five operate on the same `User` model and `Auth_Service` concept) — this app's existing convention already shows blueprint-to-URL-prefix mapping is many-to-one, not 1:1 (`notifications_bp`/`search_bp` share `/api`; `boards_bp`, `memberships_bp`, `columns_bp`, `cards_bp`, `labels_bp`, `comments_bp`, `attachments_bp`, and `analytics_bp` all share `/api/boards` despite being seven separate blueprint modules), so a second `Blueprint` object inside one feature directory is the same pattern applied in the other direction.
+`PATCH /api/users/password` (`users_bp`) and `GET`/`PATCH /api/users/me` (a second `Blueprint` object, `profile_bp`) are both defined in `app/blueprints/users/routes.py` and both registered at `url_prefix="/api/users"` — one feature directory, two `Blueprint` objects sharing one prefix, kept separate per the existing `profile_bp`/`users_bp` split rather than merged into one `Blueprint`. `change_password`/`get_profile`/`update_profile` all live in the same `service.py`, since all three operate on the same `User` model and `Auth_Service` concept (R15, R21) — distinct from `register_user`/`login_user`, which moved to `app/blueprints/auth/` since registration/login is a separate concern (issuing a token/identity) from managing an already-authenticated User's own account. This app's existing convention already shows blueprint-to-URL-prefix mapping is many-to-one, not 1:1 (`notifications_bp`/`search_bp` share `/api`; `boards_bp`, `memberships_bp`, `columns_bp`, `cards_bp`, `labels_bp`, `comments_bp`, `attachments_bp`, and `analytics_bp` all share `/api/boards` despite being seven separate blueprint modules), so two `Blueprint` objects inside one feature directory sharing `/api/users` is the same pattern applied in the other direction.
 
-**Authentication token format.** Per `backend.md` Section 4, the token returned by `POST /api/auth/login` is a JWT (RFC 7519), signed with HS256 using the app's `SECRET_KEY`. Its payload carries the registered `sub` claim (the authenticated User's id, as a string) and the registered `iat`/`exp` claims, with `exp` set to 24 hours (`TOKEN_MAX_AGE_SECONDS = 86400`) after `iat` (R2.2). `app/extensions.py`'s `generate_token`/`verify_token` wrap `jwt.encode`/`jwt.decode`; `verify_token` lets PyJWT's own `exp` check reject an expired token inside `decode()`, catching `jwt.PyJWTError` (the base class covering an invalid signature, malformed token, or expired `exp`) and raising `AuthenticationRequiredException` uniformly for all three cases (R2.6). The token is opaque to the route layer beyond its `sub` claim: `token_required` decodes it, loads the matching `User` by id, and rejects the request if no such `User` exists, before `g.current_user` is set.
+Per requirements.md's own Introduction ("implementation details ... are defined separately") and Glossary, `Auth_Service` is a single logical domain component spanning Requirements 1, 2, 15, and 21; splitting its implementation across two blueprint directories (`auth/` for R1/R2, `users/` for R15/R21) is a file-structure decision per `backend.md` §1 and doesn't change which domain service requirements.md attributes these behaviors to.
 
 ### `boards` blueprint — Board_Service (Requirement 3)
 

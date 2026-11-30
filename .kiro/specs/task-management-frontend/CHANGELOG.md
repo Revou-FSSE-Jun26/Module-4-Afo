@@ -368,3 +368,18 @@
 - Affected design: Routing map; "Rendering model" section; "Board Dashboard" section (new paragraph); Board Navigation Sidebar section (one paragraph); My Tasks Page section (one cross-reference); Project structure tree.
 - Affected implementation: `app/page.tsx` (now the Dashboard), `app/boards/page.tsx` (now a redirect), `hooks/useLoginForm.ts`, `hooks/useRegisterForm.ts`, `hooks/useGuestRedirect.ts`, `hooks/useBoardSettings.ts`, `components/shared/AppShell.tsx`. `npx tsc --noEmit`, `npx eslint .`, and `npx next build` all pass clean; the build's route list confirms `/` renders the Dashboard and `/boards` redirects. **Not verified by driving an actual browser** — no browser-automation tool was available in this session.
 - Affected tasks: dated follow-up note added to Task 2.4.
+
+## V25 - 2026-11-30
+### Changes
+- `hooks/useAuth.ts`: `changePassword` now calls `PATCH /api/users/password` instead of `PATCH /api/auth/password`; `register`/`login` are unchanged (same paths, now served by the backend's new `auth` blueprint instead of its `users` blueprint — transparent to this frontend). Updated the module docstring's endpoint list to match.
+- Updated design.md's Account Menu and Password Change section (Requirement 19): the `ChangePasswordForm`/`useAuth.changePassword` table row and the prose paragraph both now say `PATCH /api/users/password`.
+- Added a dated follow-up note to Task 2.17 in tasks.md.
+
+### Reason
+- `task-management-backend` CHANGELOG V24 split its `users` blueprint per `backend.md` §1 (one independent Blueprint per feature) into a new `auth` blueprint (register/login) and a trimmed `users` blueprint (password change, profile), moving `change_password` from `/api/auth/password` to `/api/users/password` in the process. This frontend is a live consumer of that endpoint, so its call site needed updating in the same round to keep the Change Password feature working.
+
+### Impact
+- Affected requirements: none (Requirement 19 describes password-change behavior, not its URL; no path is named in its Acceptance Criteria).
+- Affected design: "Account Menu and Password Change (Requirement 19)" section — table row and prose paragraph.
+- Affected implementation: `hooks/useAuth.ts`. No UI, validation, or error-handling change — `ChangePasswordForm` and `useChangePasswordForm` are untouched.
+- Affected tasks: dated follow-up note added to Task 2.17.

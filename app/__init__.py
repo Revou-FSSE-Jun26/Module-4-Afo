@@ -11,6 +11,7 @@ from flask_cors import CORS
 
 from app.blueprints.analytics.routes import analytics_bp
 from app.blueprints.attachments.routes import attachments_bp
+from app.blueprints.auth.routes import auth_bp
 from app.blueprints.boards.routes import boards_bp
 from app.blueprints.cards.routes import cards_bp, my_cards_bp
 from app.blueprints.columns.routes import columns_bp
@@ -36,7 +37,8 @@ def create_app(config_name=None):
     migrate.init_app(app, db)
     CORS(app, origins=app.config["CORS_ORIGINS"], supports_credentials=True)
     register_error_handlers(app)
-    app.register_blueprint(users_bp, url_prefix="/api/auth")
+    app.register_blueprint(auth_bp, url_prefix="/api/auth")
+    app.register_blueprint(users_bp, url_prefix="/api/users")
     app.register_blueprint(profile_bp, url_prefix="/api/users")
     app.register_blueprint(boards_bp, url_prefix="/api/boards")
     app.register_blueprint(memberships_bp, url_prefix="/api/boards")
